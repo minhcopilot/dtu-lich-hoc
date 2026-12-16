@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0e171d">
-  <meta name="description" content="Tra cứu lịch học, giảng viên, mã đăng ký và chỗ trống của CHI 231, CHI 414 và POS 351 tại DTU.">
+  <meta name="description" content="Lưu danh sách theo dõi, xem lịch học, phòng và chỗ trống của 11 học phần DTU.">
   <title>Lịch học DTU</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="board.js"></script>
@@ -22,7 +22,13 @@
   </div></header>
   <main class="wrap">
     <div class="rail">
-      <nav id="courses" aria-label="Chọn học phần"></nav>
+      <nav id="courses" aria-label="Chọn học phần">
+        <button id="mine" disabled>Theo dõi</button>
+        <select id="course" aria-label="Chi tiết từng môn" disabled>
+          <option value="" disabled>Chi tiết từng môn</option>
+        </select>
+        <button id="edit" disabled>Nhập / sửa mã</button>
+      </nav>
       <div class="sync">
         <span id="timestamp">Đang tải lịch học…</span>
         <button id="refresh" title="Tải lại bản cập nhật trên web" aria-label="Tải lại dữ liệu">
@@ -31,6 +37,17 @@
       </div>
     </div>
     <p id="warning" role="status" hidden></p>
+    <dialog id="editor" aria-labelledby="editor-title">
+      <form id="watchlist">
+        <h2 id="editor-title">Danh sách theo dõi</h2>
+        <p>Dán mã đăng ký hoặc nhập tệp .txt. Mỗi mã một dòng, mã trùng chỉ lưu một lần.</p>
+        <textarea id="codes" rows="10" spellcheck="false" aria-label="Danh sách mã đăng ký" autofocus></textarea>
+        <div class="import"><label for="file">Nhập tệp .txt</label><input id="file" type="file" accept=".txt,text/plain"></div>
+        <p>Chỉ lưu trên trình duyệt này. Để trống và lưu để bỏ theo dõi tất cả.</p>
+        <p id="invalid" role="alert"></p>
+        <div class="actions"><button type="button" id="cancel">Hủy</button><button class="portal">Lưu danh sách</button></div>
+      </form>
+    </dialog>
     <section id="board" hidden>
       <div class="headline">
         <h1 id="title"></h1>
@@ -55,11 +72,14 @@
       </div>
       <div class="results">
         <table aria-label="Các lớp học phần">
-          <thead><tr><th>Lớp</th><th>Giờ học</th><th>Giảng viên</th><th>Mã đăng ký</th><th>Trạng thái</th></tr></thead>
+          <thead><tr><th>Lớp / Số ĐVHT</th><th>Giờ học<br>Bắt đầu – Kết thúc</th><th>Phòng học</th><th>Giảng viên</th><th>Mã đăng ký</th><th>Trạng thái</th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
-        <div id="empty" hidden>Không có lớp phù hợp. <button id="reset">Xóa bộ lọc</button></div>
-        <div class="foot"><span id="visible" role="status"></span><span>Bấm tên lớp để xem lịch chi tiết và tuần hủy.</span></div>
+        <div id="empty" hidden><span id="reason"></span> <button id="reset">Xóa bộ lọc</button></div>
+        <div class="foot"><span id="visible" role="status"></span>
+          <div id="pages" hidden><button id="prev">Trước</button><span id="page"></span><button id="next">Sau</button></div>
+          <span>Bấm mã để sao chép, tên lớp để xem DTU.</span>
+        </div>
       </div>
     </section>
     <footer>
@@ -69,13 +89,14 @@
   </main>
   <template id="line">
     <tr>
-      <td><a class="section" target="_blank" rel="noopener"></a></td>
+      <td><a class="section" target="_blank" rel="noopener"></a><small class="credits"></small><button class="subject"></button></td>
       <td class="times"></td>
+      <td class="rooms"></td>
       <td class="teacher"></td>
       <td><button class="copy"><span></span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h2"/></svg>
       </button></td>
-      <td><span class="status"></span></td>
+      <td><span class="status"></span><button class="track" aria-pressed="false">+ Theo dõi</button></td>
     </tr>
   </template>
   <div id="toast" role="status"></div>

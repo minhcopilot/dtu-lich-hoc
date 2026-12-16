@@ -1,6 +1,10 @@
 # Lịch học DTU
 
-[Tra cứu lịch học](https://minhcopilot.github.io/dtu-lich-hoc/) của CHI 231, CHI 414 và POS 351, học kỳ II năm học 2026–2027.
+[Tra cứu lịch học](https://minhcopilot.github.io/dtu-lich-hoc/) của 11 môn học kỳ II năm học 2026–2027.
+
+Chọn **Nhập / sửa mã** để dán mã hoặc nạp tệp văn bản rồi **Lưu danh sách**. Danh sách lưu riêng trong trình duyệt trên thiết bị, không gửi đến máy chủ. Xóa dữ liệu trang sẽ xóa danh sách. Có thể thêm hoặc bỏ từng mã ngay trên bảng.
+
+Chọn môn để xem các lớp, số ĐVHT, phòng học và ngày bắt đầu – kết thúc theo tuần học DTU (tuần 21 bắt đầu ngày 28/12/2026). Mỗi trang hiển thị tối đa 20 lớp sau khi lọc.
 
 Trang độc lập lấy thông tin từ [lịch học công khai của DTU](https://courses.duytan.edu.vn/Sites/Home_ChuongTrinhDaoTao.aspx?p=home_coursesearch). Tìm theo mã, lớp hoặc giảng viên có dấu hoặc không dấu. Bấm mã để sao chép và tên lớp để kiểm tra lịch, phòng học và tuần hủy.
 

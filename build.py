@@ -1,5 +1,5 @@
 """Build the public timetable from DTU's public course listings."""
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 import json
 from pathlib import Path
 import re
@@ -7,13 +7,51 @@ import re
 from bs4 import BeautifulSoup
 import requests
 
-COURSES = {"CHI 231": 1821, "CHI 414": 1794, "POS 351": 1859}
+COURSES = {
+    "CHI 231": 1821, "CHI 267": 1818, "CHI 269": 1815, "CHI 348": 3102,
+    "CHI 370": 1826, "CHI 414": 1794, "CHI 435": 2683, "ENG 218": 1077,
+    "ENG 219": 1078, "IB 351": 340, "POS 351": 1859,
+}
 SOURCE = "https://courses.duytan.edu.vn/Modules/academicprogram/CourseClassResult.aspx"
 TARGET = Path(__file__).parent / "site" / "schedule.json"
 
 
 def text(element):
     return " ".join(element.get_text(" ", strip=True).split())
+
+
+def course_credits(doc):
+    for title in doc.select(".tb_coursedetail span.title"):
+        if "số đvht" in text(title).casefold():
+            value = title.find_parent("td").find_next_sibling("td")
+            if value:
+                return text(value).partition(" ")[0]
+    return ""
+
+
+def date_range(weeks):
+    # DTU term 96, week 21 starts on Monday 28 December 2026.
+    match = re.fullmatch(r"(\d{1,2})\s*--\s*(\d{1,2})", weeks)
+    if not match:
+        return ""
+    start, end = map(int, match.groups())
+    if not 1 <= start <= end <= 53:
+        return ""
+    monday = date(2026, 12, 28)
+    first = monday + timedelta(weeks=start - 21)
+    last = monday + timedelta(weeks=end - 21, days=6)
+    return f"{first:%d/%m/%Y} – {last:%d/%m/%Y}"
+
+
+def classrooms(fields):
+    def lines(key):
+        cell = fields.get(key)
+        return [" ".join(s.split()) for s in cell.stripped_strings] if cell else []
+
+    rooms, sites = lines("phòng"), lines("địa điểm")
+    if len(rooms) == len(sites):
+        rooms = [room if site == room else f"{room} · {site}" for room, site in zip(rooms, sites)]
+    return list(dict.fromkeys(rooms))
 
 
 def sessions(hours):
@@ -33,6 +71,7 @@ def sessions(hours):
 def read_course(code, html):
     doc = BeautifulSoup(html, "html.parser")
     title = doc.select_one("#ctdt-title span")
+    credits = course_credits(doc)
     sections = {}
     prefix = code.replace(" ", "") + "202602"
     for table in doc.select("table.tb-calendar"):
@@ -65,6 +104,9 @@ def read_course(code, html):
                 "id": detail[1],
                 "teacher": text(fields["giảng viên"]).title() or "Chưa cập nhật",
                 "times": sessions(text(fields["giờ học"])),
+                "dates": date_range(text(fields["tuần học"])),
+                "credits": credits,
+                "rooms": classrooms(fields),
                 "seats": int(seats) if not label else 0,
                 "status": label,
             }

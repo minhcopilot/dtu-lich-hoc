@@ -20,7 +20,7 @@ button:hover, a:hover { color: var(--mint); }
 a { color: inherit; text-underline-offset: 4px; }
 svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 :focus-visible, .search:focus-within { outline: 2px solid var(--mint); outline-offset: 3px; }
-.wrap { width: min(1160px, 92%); margin: auto; }
+.wrap { width: min(1320px, 92%); margin: auto; }
 header { border-bottom: 1px solid var(--line); background: #101b24; }
 .mast, .brand, .portal, .rail, nav, .sync, .headline, .controls, .search, .toggle, .foot, footer, .copy, .status {
   display: flex; align-items: center; gap: 10px;
@@ -45,9 +45,20 @@ nav button[aria-pressed=true] { color: var(--mint); border-color: currentColor; 
 .headline { padding-block: 34px 30px; }
 h1 { font-size: clamp(26px, 3.2vw, 40px); line-height: 1.22; letter-spacing: -.035em; font-weight: 680; }
 .availability { min-width: 192px; text-align: right; font-weight: 550; }
-#meter { display: flex; gap: 3px; margin-top: 9px; }
-#meter i { flex: 1; background: #334551; height: 6px; border-radius: 2px; }
-#meter .filled { background: var(--mint); }
+#meter { height: 6px; margin-top: 9px; border-radius: 3px; background: linear-gradient(to right, var(--mint) var(--progress), #334551 var(--progress)); }
+#course { width: min(36vw, 360px); }
+#edit, #pages button, .actions #cancel { background: #233645; color: var(--light); padding: 9px 14px; font-size: 14px; font-weight: 600; border: 0; border-radius: 8px; }
+#edit:hover, #pages button:enabled:hover, .actions #cancel:hover { background: #354b59; }
+button:disabled { opacity: .55; cursor: default; }
+#pages:not([hidden]), .actions, .import { display: flex; align-items: center; gap: 12px; }
+dialog { color: var(--light); background: var(--surface); border: 1px solid #425461; border-radius: 16px; padding: 24px; width: min(94%, 510px); }
+dialog::backdrop { background: #04090ebd; }
+dialog h2 { margin: 0 0 8px; }
+dialog p { margin: 12px 0; font-size: 14px; color: var(--muted); }
+textarea { width: 100%; resize: vertical; padding: 12px; background: var(--bg); border: 1px solid #425461; border-radius: 8px; color: var(--light); font: 15px/1.5 Consolas, monospace; }
+.import { margin-top: 12px; font-size: 14px; }
+#file { min-width: 0; flex: 1; }
+#invalid { color: #ffcb8a; overflow-wrap: anywhere; }
 .controls { gap: 14px; margin-bottom: 18px; }
 .search, select { background: var(--surface); border: 1px solid #334450; border-radius: 8px; padding: 0 14px; height: 44px; }
 .search { width: min(38%, 380px); }
@@ -58,7 +69,14 @@ select { min-width: 172px; }
 .toggle input { accent-color: var(--mint); width: 18px; height: 18px; margin: 0; }
 .results { background: var(--surface); border-radius: 12px; border: 1px solid var(--line); overflow: hidden; }
 table { width: 100%; border-spacing: 0; text-align: left; }
-th, td { padding: 14px 20px; }
+th, td { padding: 14px; }
+.credits, .dates { display: block; margin-top: 3px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.rooms { color: #c2d1dc; white-space: pre-line; font-size: 14px; max-width: 240px; overflow-wrap: anywhere; }
+.subject, .track { color: var(--mint); font-weight: 550; font-size: 13px; text-align: left; }
+.subject { max-width: 195px; }
+.track { display: block; margin-top: 4px; padding: 3px 0; white-space: nowrap; }
+.track[aria-pressed=true] { color: var(--muted); }
+.subject:hover, .track:hover { text-decoration: underline; }
 th { background: #1b2a35; color: var(--muted); text-transform: uppercase; font-size: 12px; letter-spacing: .07em; font-weight: 650; }
 td { border-top: 1px solid var(--line); }
 tbody tr:hover { background: #192933; }
@@ -81,9 +99,11 @@ footer { padding: 22px 0 38px; font-size: 13px; }
   th, td { padding: 12px; }
   .wrap { width: 94%; }
 }
-@media(max-width: 880px) {
+@media(max-width: 1023px) {
   .wrap { width: min(92%, 720px); }
-  .rail { margin-top: 12px; }
+  .rail { margin-top: 12px; flex-wrap: wrap; }
+  #courses { width: 100%; gap: 10px; }
+  #course { flex: 1; min-width: 0; }
   .headline { padding-block: 22px; }
   .controls { flex-wrap: wrap; }
   .search { width: 100%; }
@@ -96,6 +116,14 @@ footer { padding: 22px 0 38px; font-size: 13px; }
   td:first-child { font-size: 17px; }
   td:last-child { grid-area: 1 / 2; justify-self: end; }
   .teacher { grid-area: 2 / 1 / 3 / 3; }
+  .credits { display: inline; margin-left: 8px; }
+  .subject:not([hidden]) { display: block; max-width: none; margin-top: 4px; }
+  .rooms { grid-column: span 2; max-width: none; }
+  .rooms::before { content: "Phòng học · "; color: var(--muted); }
+  .dates { width: 100%; }
+  .dates::before { content: "Bắt đầu – Kết thúc · "; }
+  .track { margin-left: auto; }
+  #pages:not([hidden]) { margin: 8px 0; }
   .times { grid-column: span 2; display: flex; flex-wrap: wrap; gap: 0 14px; }
   td:has(.copy) { grid-column: span 2; }
   .copy { color: var(--mint); }
@@ -109,7 +137,11 @@ footer { padding: 22px 0 38px; font-size: 13px; }
   .portal { padding: 8px 12px; gap: 6px; }
   .rail, .headline { align-items: stretch; flex-direction: column; }
   .rail { border: none; gap: 6px; margin-top: 8px; }
-  nav { gap: 0; border-bottom: 1px solid var(--line); }
+  nav { flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+  #course { flex: 1 0 100%; order: 3; width: 100%; }
+  .dates { white-space: normal; }
+  .credits { display: block; margin-left: 0; }
+  .dates::before { content: ""; }
   nav button { flex: 1; font-size: 15px; }
   .sync { justify-content: space-between; font-size: 13px; }
   .headline { padding: 12px 0 20px; gap: 14px; }
