@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0e171d">
+  <meta name="description" content="Tra cứu lịch học, giảng viên, mã đăng ký và chỗ trống của CHI 231, CHI 414 và POS 351 tại DTU.">
+  <title>Lịch học DTU</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="board.js"></script>
+</head>
+<body>
+  <header><div class="wrap mast">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="4" width="28" height="26" rx="7" fill="currentColor" stroke="none"/><path d="M9 2v6m14-6v6M8 13h16M9 20l4 4 9-8" stroke="#0d211e" stroke-width="2.5"/></svg>
+      Lịch học DTU
+    </div>
+    <span class="term">Học kỳ II · 2026–2027</span>
+    <a class="portal" href="https://mydtu.duytan.edu.vn/" target="_blank" rel="noopener">Mở MyDTU
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+    </a>
+  </div></header>
+  <main class="wrap">
+    <div class="rail">
+      <nav id="courses" aria-label="Chọn học phần"></nav>
+      <div class="sync">
+        <span id="timestamp">Đang tải lịch học…</span>
+        <button id="refresh" title="Tải lại bản cập nhật trên web" aria-label="Tải lại dữ liệu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4v6h-6m6 0a9 9 0 1 0-1 7"/></svg>
+        </button>
+      </div>
+    </div>
+    <p id="warning" role="status" hidden></p>
+    <section id="board" hidden>
+      <div class="headline">
+        <h1 id="title"></h1>
+        <div class="availability">
+          <span id="counts"></span>
+          <div id="meter" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="controls">
+        <label class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <input id="query" type="search" aria-label="Tìm lớp, mã hoặc giảng viên" placeholder="Tìm lớp, mã hoặc giảng viên">
+        </label>
+        <select id="day" aria-label="Chọn ngày học">
+          <option value="">Tất cả các ngày</option>
+          <option value="T2">Thứ hai</option><option value="T3">Thứ ba</option>
+          <option value="T4">Thứ tư</option><option value="T5">Thứ năm</option>
+          <option value="T6">Thứ sáu</option><option value="T7">Thứ bảy</option>
+          <option value="CN">Chủ nhật</option>
+        </select>
+        <label class="toggle"><input id="open" type="checkbox">Chỉ lớp còn chỗ</label>
+      </div>
+      <div class="results">
+        <table aria-label="Các lớp học phần">
+          <thead><tr><th>Lớp</th><th>Giờ học</th><th>Giảng viên</th><th>Mã đăng ký</th><th>Trạng thái</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div id="empty" hidden>Không có lớp phù hợp. <button id="reset">Xóa bộ lọc</button></div>
+        <div class="foot"><span id="visible" role="status"></span><span>Bấm tên lớp để xem lịch chi tiết và tuần hủy.</span></div>
+      </div>
+    </section>
+    <footer>
+      <p>Nguồn <a href="https://courses.duytan.edu.vn/Sites/Home_ChuongTrinhDaoTao.aspx?p=home_coursesearch" target="_blank" rel="noopener">Lịch công khai của DTU</a></p>
+      <p>Trang tra cứu độc lập. Dự kiến cập nhật mỗi 15 phút, có thể trễ. Kiểm tra lại trên MyDTU trước khi đăng ký.</p>
+    </footer>
+  </main>
+  <template id="line">
+    <tr>
+      <td><a class="section" target="_blank" rel="noopener"></a></td>
+      <td class="times"></td>
+      <td class="teacher"></td>
+      <td><button class="copy"><span></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h2"/></svg>
+      </button></td>
+      <td><span class="status"></span></td>
+    </tr>
+  </template>
+  <div id="toast" role="status"></div>
+</body>
+</html>

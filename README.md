@@ -1,0 +1,20 @@
+# Lịch học DTU
+
+[Tra cứu lịch học](https://minhcopilot.github.io/dtu-lich-hoc/) của CHI 231, CHI 414 và POS 351, học kỳ II năm học 2026–2027.
+
+Trang độc lập lấy thông tin từ [lịch học công khai của DTU](https://courses.duytan.edu.vn/Sites/Home_ChuongTrinhDaoTao.aspx?p=home_coursesearch). Tìm theo mã, lớp hoặc giảng viên có dấu hoặc không dấu. Bấm mã để sao chép và tên lớp để kiểm tra lịch, phòng học và tuần hủy.
+
+GitHub Actions dự kiến đọc lịch mỗi 15 phút và khi cập nhật nhánh `main`. Tác vụ có thể chạy trễ. Nếu đọc lịch thất bại, trang giữ bản đã xuất trước đó. Mốc thời gian trên trang là giờ Việt Nam. Nút tải lại chỉ kiểm tra bản đã xuất mới nhất. Xác nhận chỗ trống trên [MyDTU](https://mydtu.duytan.edu.vn/) khi đăng ký.
+
+## Chạy cục bộ
+
+Dùng Python 3.13 trong môi trường ảo.
+
+```sh
+python -m pip install -r requirements.txt
+python -m unittest
+python build.py
+python -m http.server 8000 --bind 127.0.0.1 --directory site
+```
+
+Mở [trang cục bộ](http://127.0.0.1:8000). Dữ liệu tạo ra trong `site/schedule.json` chỉ được đưa vào bản triển khai, không lưu trong lịch sử Git.

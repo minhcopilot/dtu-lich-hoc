@@ -1,0 +1,4 @@
+.serena/
+__pycache__/
+site/schedule.json
+.venv/
