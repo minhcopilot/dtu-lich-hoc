@@ -26,6 +26,8 @@ header { border-bottom: 1px solid var(--line); background: #101b24; }
   display: flex; align-items: center; gap: 10px;
 }
 .mast { min-height: 78px; }
+#telegram { margin-left: auto; color: var(--mint); font-weight: 600; font-size: 14px; }
+.mast .portal { margin-left: 8px; }
 .brand { font-weight: 700; font-size: 21px; letter-spacing: -.5px; }
 .brand svg { color: var(--mint); width: 32px; height: 32px; }
 .term { margin-left: 12px; border-left: 1px solid #425461; padding-left: 22px; }
@@ -40,13 +42,17 @@ header { border-bottom: 1px solid var(--line); background: #101b24; }
 #timestamp { min-width: 168px; text-align: right; font-variant-numeric: tabular-nums; }
 #timestamp.direct, #restore { color: var(--mint); }
 #restore { padding: 4px 0; }
-nav { gap: 28px; }
+nav { gap: 18px; }
 nav button { padding: 14px 4px; color: var(--muted); font-size: 16px; font-weight: 650; border-bottom: 3px solid transparent; }
 nav button[aria-pressed=true] { color: var(--mint); border-color: currentColor; }
 .sync button { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 7px; }
 .sync button:hover { background: var(--line); }
 .sync button:disabled { opacity: .5; }
 #warning { margin-top: 20px; color: #ffcb8a; }
+#featured:not([hidden]) { display: grid; grid-template-columns: repeat(3, 1fr); margin-bottom: 22px; gap: 10px; }
+#featured button { border-left: 3px solid #425461; padding: 9px 14px; text-align: left; font-size: 16px; font-weight: 600; background: var(--surface); }
+#featured button:first-child, #featured button:hover { border-color: var(--mint); background: #15302d; color: var(--mint); }
+#featured span { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
 .headline { padding-block: 34px 30px; }
 h1 { font-size: clamp(26px, 3.2vw, 40px); line-height: 1.22; letter-spacing: -.035em; font-weight: 680; }
 .availability { min-width: 192px; text-align: right; font-weight: 550; }
@@ -135,6 +141,13 @@ footer { padding: 22px 0 38px; font-size: 13px; }
   .foot, footer { align-items: start; flex-direction: column; gap: 4px; font-size: 13px; }
 }
 @media(max-width: 640px) {
+  #featured:not([hidden]) { grid-template-columns: 1fr; gap: 4px; margin-bottom: 14px; }
+  #featured button { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 8px; font-size: 14px; }
+  #featured span { white-space: nowrap; font-size: 12px; }
+  #focus { flex: 0 0 auto; }
+  #edit, #mine { padding-inline: 5px; white-space: nowrap; }
+  #telegram { font-size: 13px; }
+  .mast .portal { margin-left: 4px; }
   .mast { min-height: 70px; flex-wrap: wrap; padding: 12px 0; gap: 4px; }
   .brand { font-size: 18px; }
   .brand svg { width: 26px; }

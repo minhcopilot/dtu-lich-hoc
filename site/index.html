@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#0e171d">
   <meta name="description" content="Lưu danh sách theo dõi, xem lịch học, phòng và chỗ trống của 12 học phần DTU.">
   <title>Lịch học DTU</title>
-  <link rel="stylesheet" href="style.css?v=3">
-  <script defer src="board.js?v=3"></script>
+  <link rel="stylesheet" href="style.css?v=4">
+  <script defer src="board.js?v=4"></script>
 </head>
 <body>
   <header><div class="wrap mast">
@@ -16,6 +16,7 @@
       Lịch học DTU
     </div>
     <span class="term">Học kỳ II · 2026–2027</span>
+    <a id="telegram" href="https://t.me/tcdtu_bot" target="_blank" rel="noopener">Telegram</a>
     <a class="portal" href="https://mydtu.duytan.edu.vn/" target="_blank" rel="noopener">Mở MyDTU
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
     </a>
@@ -23,6 +24,7 @@
   <main class="wrap">
     <div class="rail">
       <nav id="courses" aria-label="Chọn học phần">
+        <button id="focus" disabled>3 môn</button>
         <button id="mine" disabled>Theo dõi</button>
         <select id="course" aria-label="Chi tiết từng môn" disabled>
           <option value="" disabled>Chi tiết từng môn</option>
@@ -60,6 +62,7 @@
           <div id="meter" aria-hidden="true"></div>
         </div>
       </div>
+      <div id="featured" role="group" aria-label="Xem từng môn ưu tiên"></div>
       <div class="controls">
         <label class="search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>

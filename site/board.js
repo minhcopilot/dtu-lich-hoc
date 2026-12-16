@@ -5,6 +5,7 @@ const key = "dtu-lich-hoc:202602";
 const pageSize = 20;
 const editor = byId("editor");
 const live = byId("live");
+const featured = ["CUL379", "CHI231", "POS351"];
 const subjects = new Map();
 let periodic, direct, lastContent, pollTimer, inFlight, failed = false;
 let data, toastTimer, page = 0, saved = [], index = new Map();
@@ -16,7 +17,8 @@ try {
 } catch {
   announce("Không đọc được danh sách trên trình duyệt này.");
 }
-let active = saved.length ? "" : "CHI 231";
+// null opens the public board, "" selects the browser's personal list.
+let active = null;
 
 function save(codes) {
   try {
@@ -95,6 +97,10 @@ function watched() {
 
 function current() {
   if (active) return data.courses.find(c => c.code === active);
+  if (active === null) {
+    const sections = featured.flatMap(code => subjects.get(code)?.sections || []).map(s => index.get(s.code));
+    return {name: "Ba môn ưu tiên", code: "3 môn", sections};
+  }
   const sections = [...watched()].map(code => index.get(code) || {
     name: "Chưa có dữ liệu", code, times: [], rooms: [], teacher: "", status: "Chưa rõ", seats: 0
   });
@@ -196,16 +202,33 @@ function filter() {
   byId("prev").disabled = page === 0;
   byId("next").disabled = page + 1 === pages;
   byId("empty").hidden = count > 0;
-  const blank = !active && saved.length === 0;
+  const blank = active === "" && saved.length === 0;
   byId("reason").textContent = blank ? "Chưa theo dõi lớp nào." : "Không có lớp phù hợp.";
   byId("reset").textContent = blank ? "Nhập mã đăng ký" : "Xóa bộ lọc";
 }
 
 function display() {
   const course = current();
-  byId("course").value = active;
+  byId("course").value = active || "";
   byId("mine").textContent = "Theo dõi (" + watched().size + ")";
-  byId("mine").setAttribute("aria-pressed", !active);
+  byId("mine").setAttribute("aria-pressed", active === "");
+  byId("focus").setAttribute("aria-pressed", active === null);
+  const shortcuts = byId("featured");
+  shortcuts.hidden = active !== null;
+  if (!shortcuts.hidden) {
+    shortcuts.replaceChildren(...featured.map(code => {
+      const subject = subjects.get(code);
+      const button = document.createElement("button");
+      button.disabled = !subject;
+      button.textContent = subject?.name || code;
+      const count = document.createElement("span");
+      count.textContent = subject ? subject.sections.filter(s => s.seats > 0).length + " / " +
+        subject.sections.length + " lớp còn chỗ" : "Chưa có lịch";
+      button.append(count);
+      button.onclick = () => select(subject.code);
+      return button;
+    }));
+  }
   byId("title").textContent = course.name;
   document.title = course.code + " · Lịch học DTU";
   const total = course.sections.length;
@@ -229,7 +252,8 @@ const dateTime = new Intl.DateTimeFormat("vi-VN", {
 function showSource() {
   if (!data) return;
   const stamp = byId("timestamp");
-  const codes = active ? [active] : saved.map(c => subjects.get(c)?.code || index.get(c)?.course.code);
+  const codes = active === null ? liveSubjects : active ? [active] :
+    saved.map(c => subjects.get(c)?.code || index.get(c)?.course.code);
   const liveCount = direct ? codes.filter(c => liveSubjects.includes(c)).length : 0;
   const allLive = liveCount > 0 && liveCount === codes.length;
   stamp.classList.toggle("direct", allLive);
@@ -267,7 +291,7 @@ function applyData() {
     subjects.set(course.code.replace(" ", ""), course);
     for (const section of course.sections) index.set(section.code, {...section, course});
   }
-  for (const id of ["mine", "course", "edit"]) byId(id).disabled = false;
+  for (const id of ["focus", "mine", "course", "edit"]) byId(id).disabled = false;
   byId("board").hidden = false;
   display();
   lastContent = signature;
@@ -349,11 +373,12 @@ live.onchange = () => {
 };
 
 for (const field of [query, day, onlyOpen]) field.oninput = () => { page = 0; filter(); };
+byId("focus").onclick = () => select(null);
 byId("mine").onclick = () => select("");
 byId("course").onchange = event => select(event.target.value);
 byId("edit").onclick = edit;
 byId("cancel").onclick = () => editor.close();
-byId("reset").onclick = () => !active && !saved.length ? edit() : select(active);
+byId("reset").onclick = () => active === "" && !saved.length ? edit() : select(active);
 byId("prev").onclick = () => move(-1);
 byId("next").onclick = () => move(1);
 byId("refresh").addEventListener("click", () => { refresh(true); reconnect(); });

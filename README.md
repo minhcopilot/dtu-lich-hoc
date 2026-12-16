@@ -2,6 +2,8 @@
 
 [Tra cứu lịch học](https://minhcopilot.github.io/dtu-lich-hoc/) của 12 môn học kỳ II năm học 2026–2027.
 
+Trang mở ở mục **3 môn** theo thứ tự Văn Hóa Trung Hoa, Tiếng Trung Thương Mại và Chủ Nghĩa Xã Hội Khoa Học. Bấm tên môn để xem riêng. Mục **Theo dõi** giữ danh sách cá nhân đã lưu. Nhắn riêng [@tcdtu_bot](https://t.me/tcdtu_bot) lệnh `/start` để nhận thông báo của ba môn, `/stop` để dừng.
+
 Nhập mã môn như `CUL379` để theo dõi mọi lớp của môn, kể cả lớp mới. Có thể kết hợp với mã đăng ký riêng. Khi chuyển lần đầu từ danh sách mã lớp sang mã môn, chọn **Nạp danh sách trước** trong cửa sổ chỉnh sửa để xem lại danh sách cũ rồi bấm lưu nếu muốn khôi phục.
 
 ## Cập nhật trên cùng máy
