@@ -5,15 +5,22 @@ const key = "dtu-lich-hoc:202602";
 const pageSize = 20;
 const editor = byId("editor");
 const live = byId("live");
+const notify = byId("notify");
 const featured = ["CUL379", "CHI231", "POS351"];
 const subjects = new Map();
 let periodic, direct, lastContent, stream, watchdog, retryTimer, failed = false;
 let data, toastTimer, page = 0, saved = [...featured], index = new Map();
+let muted = false, previousScan, worker;
+
+function savedCodes(value) {
+  const list = JSON.parse(value);
+  return Array.isArray(list) ? [...new Set(list.filter(code => typeof code === "string"))] : [...featured];
+}
 
 try {
-  const list = JSON.parse(localStorage.getItem(key));
-  if (Array.isArray(list)) saved = [...new Set(list.filter(code => typeof code === "string"))];
+  saved = savedCodes(localStorage.getItem(key));
   live.checked = localStorage.getItem(key + ":vps") !== "no";
+  muted = localStorage.getItem(key + ":notifications") === "off";
 } catch {
   announce("Không đọc được danh sách trên trình duyệt này.");
 }
@@ -94,6 +101,102 @@ function expand(item) {
 
 function watched() {
   return new Set(saved.flatMap(expand).filter(code => featured.includes(code.slice(0, -9))));
+}
+
+function permission() {
+  return window.isSecureContext && window.Notification?.requestPermission ? Notification.permission : "unsupported";
+}
+
+function notifying() {
+  return !muted && permission() === "granted";
+}
+
+function showAlerts() {
+  const state = permission();
+  const enabled = notifying();
+  const status = byId("alert-status");
+  const tracked = watched();
+  const count = [...index.keys()].filter(code => tracked.has(code)).length;
+  const summary = index.size ? "Theo dõi " + count + "/" + index.size + " lớp · " : "";
+  let message = enabled ? "Giữ tab mở để nhận thông báo" : "Báo khi lớp có chỗ mới";
+  if (state === "denied") message = "Thông báo bị chặn. Chọn Cho phép trong cài đặt trang web.";
+  if (state === "unsupported") message = "Trình duyệt không hỗ trợ thông báo. Có thể dùng Telegram.";
+  status.textContent = summary + message;
+  status.classList.toggle("enabled", enabled && count > 0);
+  byId("watch-all").hidden = !index.size || featured.every(code => saved.includes(code));
+  notify.hidden = state === "denied" || state === "unsupported";
+  notify.textContent = enabled ? "Tắt thông báo" : "Bật thông báo";
+  notify.classList.toggle("primary", !enabled);
+  if (enabled && navigator.serviceWorker) {
+    worker ??= navigator.serviceWorker.register("./notifications-sw.js")
+      .then(() => navigator.serviceWorker.ready).catch(() => null);
+  }
+}
+
+notify.onclick = async () => {
+  const wasEnabled = notifying();
+  notify.disabled = true;
+  try {
+    if (permission() === "default") await Notification.requestPermission();
+    if (permission() !== "granted") return;
+    muted = wasEnabled;
+    try {
+      localStorage.setItem(key + ":notifications", muted ? "off" : "on");
+    } catch {
+      announce("Chỉ áp dụng cho lần mở trang này.");
+    }
+  } catch {
+    announce("Không xin được quyền thông báo. Kiểm tra cài đặt trang web.");
+  } finally {
+    notify.disabled = false;
+    showAlerts();
+  }
+};
+
+byId("watch-all").onclick = () => {
+  if (save([...new Set([...featured, ...saved])])) {
+    display();
+    announce("Đã theo dõi cả 3 môn, kể cả lớp mở thêm.");
+  }
+};
+
+async function notifyOpening(section) {
+  const title = section.name + " vừa có " + section.seats + " chỗ";
+  const options = {
+    body: [section.course.name, section.teacher, section.code].filter(Boolean).join(" · "),
+    tag: key + ":" + section.code
+  };
+  const registration = await worker;
+  if (!notifying() || !watched().has(section.code)) return;
+  if (registration?.showNotification) {
+    try {
+      await registration.showNotification(title, options);
+      return;
+    } catch {
+      worker = null;
+    }
+  }
+  try {
+    const notice = new Notification(title, options);
+    notice.onclick = () => { window.focus(); notice.close(); };
+  } catch {
+    announce(title + " · " + section.code);
+  }
+}
+
+function checkOpenings() {
+  // Never compare a cached fallback against a live scan.
+  if (!direct && live.checked) return;
+  if (previousScan && notifying()) {
+    const tracked = watched();
+    for (const section of index.values()) {
+      const before = previousScan.get(section.code);
+      if (tracked.has(section.code) && section.seats > 0 && (!before || before.status === "Hết chỗ")) {
+        notifyOpening(section);
+      }
+    }
+  }
+  previousScan = index;
 }
 
 function current() {
@@ -198,7 +301,9 @@ function filter() {
     badge.classList.toggle("available", s.seats > 0);
     const track = row.querySelector(".track");
     const following = tracked.has(s.code);
-    track.textContent = following ? "Bỏ theo dõi" : "+ Theo dõi";
+    track.textContent = following ? "✓ Đang theo dõi" : "+ Theo dõi";
+    track.title = (following ? "Bỏ theo dõi " : "Theo dõi ") + s.name;
+    track.setAttribute("aria-label", "Theo dõi " + s.name);
     track.setAttribute("aria-pressed", following);
     track.onclick = () => {
       const codes = following ? saved.flatMap(item => {
@@ -226,6 +331,7 @@ function filter() {
 
 function display() {
   const course = current();
+  showAlerts();
   byId("mine").textContent = "Đã lưu (" + watched().size + ")";
   byId("mine").setAttribute("aria-pressed", active === "");
   byId("focus").setAttribute("aria-pressed", active === null);
@@ -303,6 +409,7 @@ function applyData() {
   }
   for (const id of ["focus", "mine", "edit"]) byId(id).disabled = false;
   byId("board").hidden = false;
+  checkOpenings();
   display();
   lastContent = snapshot.courses;
 }
@@ -344,7 +451,7 @@ function reconnect() {
   clearTimeout(watchdog);
   stream?.close();
   stream = null;
-  if (!live.checked || document.hidden) {
+  if (!live.checked || (document.hidden && !notifying())) {
     failed = false;
     direct = null;
     applyData();
@@ -386,6 +493,7 @@ function reconnect() {
 }
 
 live.onchange = () => {
+  previousScan = null;
   try {
     localStorage.setItem(key + ":vps", live.checked ? "yes" : "no");
   } catch {
@@ -413,8 +521,24 @@ byId("next").onclick = () => move(1);
 byId("refresh").addEventListener("click", () => { refresh(true); reconnect(); });
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) refresh();
-  reconnect();
+  showAlerts();
+  if (!stream || !notifying()) reconnect();
 });
-setInterval(() => { if (!document.hidden) refresh(); }, 60000);
+window.addEventListener("focus", showAlerts);
+window.addEventListener("storage", event => {
+  if (event.key === key + ":notifications") {
+    muted = event.newValue === "off";
+    showAlerts();
+    if (document.hidden) reconnect();
+  }
+  if (event.key === key) {
+    try {
+      saved = savedCodes(event.newValue);
+    } catch { return; }
+    if (data) display();
+  }
+});
+setInterval(() => { if (!document.hidden || (notifying() && !live.checked)) refresh(); }, 60000);
+showAlerts();
 refresh();
 reconnect();

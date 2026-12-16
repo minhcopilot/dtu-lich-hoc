@@ -4,7 +4,11 @@
 
 **Đã lưu** mặc định gồm cả ba môn nếu trình duyệt chưa có danh sách riêng. Các mã đã lưu trước đây vẫn nằm trong trình duyệt. Bảng chỉ hiển thị lớp thuộc ba môn này. Nhập mã môn như `CUL379` để theo dõi cả lớp mở thêm. Mã thay thế ưu tiên cùng giảng viên rồi đến số chỗ còn lại.
 
-Nhắn riêng [@tcdtu_bot](https://t.me/tcdtu_bot) lệnh `/start` để nhận thông báo của ba môn, `/stop` để dừng. Telegram vẫn chạy riêng trên ứng dụng Windows.
+**Thông báo trên trình duyệt** — Chọn **Bật thông báo** rồi **Cho phép**. Giữ tab mở để nhận tin khi lớp đang theo dõi vừa có chỗ, kể cả khi xem môn khác. Lần tải đầu không báo các chỗ đã có sẵn. Nếu trình duyệt chặn thông báo, mở cài đặt quyền của trang để cho phép. Chọn **Tắt thông báo** để tạm dừng mà vẫn giữ danh sách.
+
+Bấm **✓ Đang theo dõi** để bỏ một lớp hoặc **+ Theo dõi** để thêm lại. Nếu đã có danh sách riêng, bấm **Theo dõi cả 3 môn** để thêm tất cả lớp. Khi bật VPS, web chỉ báo theo dữ liệu trực tiếp để tránh báo nhầm từ lịch dự phòng. Khi tắt VPS, web chỉ kiểm tra các bản lịch định kỳ.
+
+Trình duyệt có thể tạm dừng tab nền. Để nhận tin ngay cả khi đóng trang, nhắn riêng [@tcdtu_bot](https://t.me/tcdtu_bot) lệnh `/start` để nhận thông báo của cả ba môn trên VPS, `/stop` để dừng. Danh sách riêng trên web không thay đổi đăng ký Telegram.
 
 ## Cập nhật trực tiếp
 
@@ -32,6 +36,8 @@ python -m http.server 8000 --bind 127.0.0.1 --directory site
 ```
 
 Mở [trang cục bộ](http://127.0.0.1:8000). Dữ liệu tạo ra trong `site/schedule.json` chỉ được đưa vào bản triển khai, không lưu trong lịch sử Git.
+
+Chạy `node --test test_notifications.cjs` với Node.js 22, Playwright và Chromium đầy đủ để kiểm tra thông báo. Các kiểm thử dùng lịch giả lập và chặn bước gửi thông báo hệ thống.
 
 ## Dịch vụ VPS
 
