@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0e171d">
-  <meta name="description" content="Lưu danh sách theo dõi, xem lịch học, phòng và chỗ trống của 11 học phần DTU.">
+  <meta name="description" content="Lưu danh sách theo dõi, xem lịch học, phòng và chỗ trống của 12 học phần DTU.">
   <title>Lịch học DTU</title>
-  <link rel="stylesheet" href="style.css">
-  <script defer src="board.js"></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script defer src="board.js?v=3"></script>
 </head>
 <body>
   <header><div class="wrap mast">
@@ -30,6 +30,9 @@
         <button id="edit" disabled>Nhập / sửa mã</button>
       </nav>
       <div class="sync">
+        <label class="toggle" title="Nhận lịch CHI 231, CUL 379 và POS 351 từ ứng dụng trên cùng máy">
+          <input id="live" type="checkbox">Windows · 0,5 s
+        </label>
         <span id="timestamp">Đang tải lịch học…</span>
         <button id="refresh" title="Tải lại bản cập nhật trên web" aria-label="Tải lại dữ liệu">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4v6h-6m6 0a9 9 0 1 0-1 7"/></svg>
@@ -40,8 +43,9 @@
     <dialog id="editor" aria-labelledby="editor-title">
       <form id="watchlist">
         <h2 id="editor-title">Danh sách theo dõi</h2>
-        <p>Dán mã đăng ký hoặc nhập tệp .txt. Mỗi mã một dòng, mã trùng chỉ lưu một lần.</p>
-        <textarea id="codes" rows="10" spellcheck="false" aria-label="Danh sách mã đăng ký" autofocus></textarea>
+        <p>Mỗi dòng một mã môn hoặc mã đăng ký. Ví dụ, CUL379 sẽ theo dõi tất cả lớp của môn, kể cả lớp mới.</p>
+        <textarea id="codes" rows="8" spellcheck="false" aria-label="Danh sách mã đăng ký" autofocus></textarea>
+        <button type="button" id="restore" hidden>Nạp danh sách trước</button>
         <div class="import"><label for="file">Nhập tệp .txt</label><input id="file" type="file" accept=".txt,text/plain"></div>
         <p>Chỉ lưu trên trình duyệt này. Để trống và lưu để bỏ theo dõi tất cả.</p>
         <p id="invalid" role="alert"></p>
@@ -84,7 +88,7 @@
     </section>
     <footer>
       <p>Nguồn <a href="https://courses.duytan.edu.vn/Sites/Home_ChuongTrinhDaoTao.aspx?p=home_coursesearch" target="_blank" rel="noopener">Lịch công khai của DTU</a></p>
-      <p>Trang tra cứu độc lập. Dự kiến cập nhật mỗi 15 phút, có thể trễ. Kiểm tra lại trên MyDTU trước khi đăng ký.</p>
+      <p>Windows trên cùng máy cập nhật CHI 231, CUL 379 và POS 351. Bản định kỳ dự kiến mỗi 15 phút, có thể trễ. Kiểm tra lại trên MyDTU.</p>
     </footer>
   </main>
   <template id="line">

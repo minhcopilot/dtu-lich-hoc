@@ -4,11 +4,15 @@ const normal = str => str.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").
 const key = "dtu-lich-hoc:202602";
 const pageSize = 20;
 const editor = byId("editor");
+const live = byId("live");
+const subjects = new Map();
+let periodic, direct, lastContent, pollTimer, inFlight, failed = false;
 let data, toastTimer, page = 0, saved = [], index = new Map();
 
 try {
   const list = JSON.parse(localStorage.getItem(key) || "[]");
   if (Array.isArray(list)) saved = [...new Set(list.filter(code => typeof code === "string"))];
+  live.checked = localStorage.getItem(key + ":live") === "yes";
 } catch {
   announce("Không đọc được danh sách trên trình duyệt này.");
 }
@@ -16,6 +20,10 @@ let active = saved.length ? "" : "CHI 231";
 
 function save(codes) {
   try {
+    if (saved.length && !localStorage.getItem(key + ":previous") &&
+        codes.some(code => subjects.has(code)) && !saved.some(code => subjects.has(code))) {
+      localStorage.setItem(key + ":previous", JSON.stringify(saved));
+    }
     localStorage.setItem(key, JSON.stringify(codes));
     saved = codes;
     return true;
@@ -30,6 +38,15 @@ function save(codes) {
 function edit() {
   byId("codes").value = saved.join("\n");
   byId("file").value = byId("invalid").textContent = "";
+  const restore = byId("restore");
+  restore.hidden = true;
+  try {
+    const previous = JSON.parse(localStorage.getItem(key + ":previous") || "[]");
+    if (Array.isArray(previous) && previous.length) {
+      restore.hidden = false;
+      restore.onclick = () => { byId("codes").value = previous.join("\n"); };
+    }
+  } catch { /* Storage can be disabled. */ }
   editor.showModal();
 }
 
@@ -46,16 +63,17 @@ byId("file").onchange = async event => {
 
 byId("watchlist").onsubmit = event => {
   event.preventDefault();
-  const codes = [...new Set(byId("codes").value.toUpperCase().split(/[\s,;\\]+/).filter(Boolean))];
-  const unknown = codes.filter(code => !index.has(code) && !saved.includes(code));
+  const input = byId("codes").value.toUpperCase().replace(/\b([A-Z]+)[ \t]+(?=\d{3}\b)/g, "$1");
+  const codes = [...new Set(input.split(/[\s,;\\]+/).filter(Boolean))];
+  const unknown = codes.filter(code => !subjects.has(code) && !index.has(code) && !saved.includes(code));
   if (unknown.length) {
-    byId("invalid").textContent = "Không có trong lịch 11 môn kỳ này: " + unknown.join(", ");
+    byId("invalid").textContent = "Không có trong lịch 12 môn kỳ này: " + unknown.join(", ");
     return;
   }
   if (save(codes)) {
     editor.close();
     select("");
-    announce("Đã lưu " + saved.length + " mã trên trình duyệt này");
+    announce("Đã lưu " + watched().size + " lớp trên trình duyệt này");
   }
 };
 
@@ -67,9 +85,17 @@ function select(code) {
   display();
 }
 
+function expand(item) {
+  return subjects.get(item)?.sections.map(s => s.code) || [item];
+}
+
+function watched() {
+  return new Set(saved.flatMap(expand));
+}
+
 function current() {
   if (active) return data.courses.find(c => c.code === active);
-  const sections = saved.map(code => index.get(code) || {
+  const sections = [...watched()].map(code => index.get(code) || {
     name: "Chưa có dữ liệu", code, times: [], rooms: [], teacher: "", status: "Chưa rõ", seats: 0
   });
   return {name: "Danh sách theo dõi", code: "Theo dõi", sections};
@@ -113,6 +139,7 @@ function filter() {
   const pages = Math.max(1, Math.ceil(count / pageSize));
   page = Math.max(0, Math.min(page, pages - 1));
   const start = page * pageSize;
+  const tracked = watched();
   const rows = document.createDocumentFragment();
   for (const s of matches.slice(start, start + pageSize)) {
     const row = byId("line").content.cloneNode(true);
@@ -147,13 +174,17 @@ function filter() {
     badge.textContent = s.status || "Còn " + s.seats + " chỗ";
     badge.classList.toggle("available", s.seats > 0);
     const track = row.querySelector(".track");
-    const watched = saved.includes(s.code);
-    track.textContent = watched ? "Bỏ theo dõi" : "+ Theo dõi";
-    track.setAttribute("aria-pressed", watched);
+    const following = tracked.has(s.code);
+    track.textContent = following ? "Bỏ theo dõi" : "+ Theo dõi";
+    track.setAttribute("aria-pressed", following);
     track.onclick = () => {
-      if (save(watched ? saved.filter(code => code !== s.code) : [...saved, s.code])) {
+      const codes = following ? saved.flatMap(item => {
+        const group = expand(item);
+        return group.includes(s.code) ? group.filter(code => code !== s.code) : [item];
+      }) : [...saved, s.code];
+      if (save([...new Set(codes)])) {
         display();
-        announce((watched ? "Đã bỏ " : "Đã lưu ") + s.code);
+        announce((following ? "Đã bỏ " : "Đã lưu ") + s.code);
       }
     };
     rows.append(row);
@@ -173,7 +204,7 @@ function filter() {
 function display() {
   const course = current();
   byId("course").value = active;
-  byId("mine").textContent = "Theo dõi (" + saved.length + ")";
+  byId("mine").textContent = "Theo dõi (" + watched().size + ")";
   byId("mine").setAttribute("aria-pressed", !active);
   byId("title").textContent = course.name;
   document.title = course.code + " · Lịch học DTU";
@@ -181,48 +212,141 @@ function display() {
   const opened = course.sections.filter(s => s.seats > 0).length;
   byId("counts").textContent = opened + " / " + total + " lớp còn chỗ";
   byId("meter").style.setProperty("--progress", (total ? opened * 100 / total : 0) + "%");
+  showSource();
   filter();
+}
+
+const localURL = "http://127.0.0.1:48731/v1/schedule";
+const liveSubjects = ["CHI 231", "CUL 379", "POS 351"];
+const clock = new Intl.DateTimeFormat("vi-VN", {
+  timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", second: "2-digit",
+  fractionalSecondDigits: 3
+});
+const dateTime = new Intl.DateTimeFormat("vi-VN", {
+  timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit"
+});
+
+function showSource() {
+  if (!data) return;
+  const stamp = byId("timestamp");
+  const codes = active ? [active] : saved.map(c => subjects.get(c)?.code || index.get(c)?.course.code);
+  const liveCount = direct ? codes.filter(c => liveSubjects.includes(c)).length : 0;
+  const allLive = liveCount > 0 && liveCount === codes.length;
+  stamp.classList.toggle("direct", allLive);
+  stamp.textContent = allLive ? "Trực tiếp " + clock.format(new Date(direct.updated))
+    : (liveCount ? "Hỗn hợp · " : "Định kỳ · ") + dateTime.format(new Date(periodic.updated));
+  const messages = [];
+  if (live.checked && !direct) {
+    messages.push(failed ? "Chưa kết nối được Windows. Đang dùng lịch định kỳ. Mở bot trên cùng máy và cho phép truy cập mạng cục bộ."
+                         : "Đang kết nối với Windows…");
+  }
+  if (liveCount && !allLive) messages.push("Chỉ CHI 231, CUL 379 và POS 351 nhận dữ liệu trực tiếp. Các môn còn lại dùng lịch định kỳ.");
+  if (!allLive && Date.now() - Date.parse(periodic.updated) > 1800000) {
+    messages.push("Bản định kỳ đã quá 30 phút. Kiểm tra lại trên DTU.");
+  }
+  const warning = byId("warning");
+  warning.hidden = messages.length === 0;
+  warning.textContent = messages.join(" ");
+}
+
+function applyData() {
+  if (!periodic) return;
+  // Preserve the current page, keyboard focus and selection between identical scans.
+  const signature = periodic.updated + JSON.stringify(direct?.courses);
+  if (signature === lastContent) {
+    showSource();
+    return;
+  }
+  const fresh = new Map(direct?.courses.map(course => [course.code, course]));
+  data = {courses: periodic.courses.map(course => fresh.get(course.code) || course)};
+  index = new Map();
+  subjects.clear();
+  byId("course").length = 1;
+  for (const course of data.courses) {
+    byId("course").add(new Option(course.code + " · " + course.name, course.code));
+    subjects.set(course.code.replace(" ", ""), course);
+    for (const section of course.sections) index.set(section.code, {...section, course});
+  }
+  for (const id of ["mine", "course", "edit"]) byId(id).disabled = false;
+  byId("board").hidden = false;
+  display();
+  lastContent = signature;
 }
 
 async function refresh(manual = false) {
   const loading = byId("refresh");
   if (loading.disabled) return;
   loading.disabled = true;
-  const warning = byId("warning");
-  const stamp = byId("timestamp");
   try {
     const response = await fetch("./schedule.json", {cache: "no-store"});
     if (!response.ok) throw Error("Missing schedule");
     const snapshot = await response.json();
-    const updated = new Date(snapshot.updated);
-    if (!Number.isFinite(+updated) || !snapshot.courses?.length) throw Error("Invalid schedule");
-    const changed = data?.updated !== snapshot.updated;
-    if (changed) {
-      data = snapshot;
-      index = new Map();
-      byId("course").length = 1;
-      for (const course of data.courses) {
-        byId("course").add(new Option(course.code + " · " + course.name, course.code));
-        for (const section of course.sections) index.set(section.code, {...section, course});
-      }
-      for (const id of ["mine", "course", "edit"]) byId(id).disabled = false;
-      byId("board").hidden = false;
-      display();
-    }
-    stamp.textContent = "Cập nhật " + updated.toLocaleString("vi-VN", {
-      timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit"
-    }) + " (VN)";
-    warning.hidden = Date.now() - updated < 30 * 60000;
-    warning.textContent = "Dữ liệu đã quá 30 phút. Hãy mở lịch DTU để kiểm tra chỗ mới nhất.";
-    if (manual) announce(changed ? "Đã tải lịch mới" : "Chưa có bản cập nhật mới hơn");
+    if (!Number.isFinite(Date.parse(snapshot.updated)) || !snapshot.courses?.length) throw Error("Invalid schedule");
+    const changed = periodic?.updated !== snapshot.updated;
+    periodic = snapshot;
+    applyData();
+    if (manual) announce(changed ? "Đã tải lịch định kỳ mới" : "Chưa có bản định kỳ mới hơn");
   } catch {
-    if (!data) stamp.textContent = "Chưa tải được lịch";
-    warning.hidden = false;
-    warning.textContent = data ? "Mất kết nối. Đang hiển thị bản đã tải trước đó." : "Không tải được dữ liệu. Vui lòng thử tải lại.";
+    if (!data) byId("timestamp").textContent = "Chưa tải được lịch";
+    byId("warning").hidden = false;
+    byId("warning").textContent = "Không tải được lịch định kỳ. Vui lòng thử tải lại.";
   } finally {
     loading.disabled = false;
   }
 }
+
+async function poll() {
+  if (!live.checked || document.hidden || inFlight) return;
+  const start = performance.now();
+  const controller = new AbortController();
+  inFlight = controller;
+  const timeout = setTimeout(() => controller.abort(), direct ? 1800 : 15000);
+  try {
+    const response = await fetch(localURL, {cache: "no-store", credentials: "omit", redirect: "error",
+      referrerPolicy: "no-referrer", signal: controller.signal});
+    if (!response.ok) throw Error("Feed offline");
+    const snapshot = await response.json();
+    const age = Date.now() - Date.parse(snapshot.updated);
+    if (!(Math.abs(age) <= 4000) || snapshot.courses?.length !== liveSubjects.length ||
+        !liveSubjects.every((code, i) => {
+          const course = snapshot.courses[i];
+          return course.code === code && course.sections?.length && course.sections.every(s =>
+            s.code.startsWith(code.replace(" ", "") + "202602") && Number.isInteger(s.seats) &&
+            Array.isArray(s.times) && Array.isArray(s.rooms));
+        })) throw Error("Incomplete feed");
+    if (controller !== inFlight) return;
+    direct = snapshot;
+    failed = false;
+  } catch {
+    if (controller !== inFlight) return;
+    direct = null;
+    failed = true;
+  } finally {
+    clearTimeout(timeout);
+  }
+  inFlight = null;
+  applyData();
+  pollTimer = setTimeout(poll, failed ? 10000 : Math.max(0, 500 - (performance.now() - start)));
+}
+
+function reconnect() {
+  clearTimeout(pollTimer);
+  inFlight?.abort();
+  inFlight = null;
+  failed = false;
+  if (!live.checked || document.hidden) direct = null;
+  applyData();
+  poll();
+}
+
+live.onchange = () => {
+  try {
+    localStorage.setItem(key + ":live", live.checked ? "yes" : "no");
+  } catch {
+    announce("Chỉ áp dụng cho lần mở trang này.");
+  }
+  reconnect();
+};
 
 for (const field of [query, day, onlyOpen]) field.oninput = () => { page = 0; filter(); };
 byId("mine").onclick = () => select("");
@@ -232,7 +356,11 @@ byId("cancel").onclick = () => editor.close();
 byId("reset").onclick = () => !active && !saved.length ? edit() : select(active);
 byId("prev").onclick = () => move(-1);
 byId("next").onclick = () => move(1);
-byId("refresh").addEventListener("click", () => refresh(true));
-document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+byId("refresh").addEventListener("click", () => { refresh(true); reconnect(); });
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) refresh();
+  reconnect();
+});
 setInterval(() => { if (!document.hidden) refresh(); }, 60000);
 refresh();
+poll();
