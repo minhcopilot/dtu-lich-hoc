@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Sổ lớp · MyDTU",
+  "version": "1.2.0",
+  "minimum_chrome_version": "106",
+  "description": "Theo dõi và thử khôi phục biểu mẫu MyDTU khi trang lỗi, báo khi nhập được cả hai mã và lưu mã lớp trên máy.",
+  "icons": { "128": "icon.png" },
+  "action": { "default_popup": "popup.html", "default_title": "Kiểm tra biểu mẫu MyDTU" },
+  "background": { "service_worker": "worker.mjs", "type": "module" },
+  "permissions": ["activeTab", "scripting", "storage", "alarms", "notifications"],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src 'self'; base-uri 'none'; form-action 'none'"
+  }
+}

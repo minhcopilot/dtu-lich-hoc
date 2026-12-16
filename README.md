@@ -10,6 +10,25 @@ Bấm **✓ Đang theo dõi** để bỏ một lớp hoặc **+ Theo dõi** đ�
 
 Trình duyệt có thể tạm dừng tab nền. Để nhận tin ngay cả khi đóng trang, nhắn riêng [@tcdtu_bot](https://t.me/tcdtu_bot) lệnh `/start` để nhận thông báo của cả ba môn trên VPS, `/stop` để dừng. Danh sách riêng trên web không thay đổi đăng ký Telegram.
 
+## Sổ lớp · MyDTU 1.2.0
+
+[Tiện ích Chrome](extension/) kiểm tra hai ô **Mã Đăng ký** và **Mã xác nhận** trên trang đăng ký học phần. Thông báo của Sổ lớp cho biết cả hai ô đã nhập được. Để biết lớp còn chỗ hay không, xem bảng lịch học.
+
+1. Tải mã nguồn và giải nén. Trên Chrome 106 trở lên, mở `chrome://extensions`, bật **Chế độ dành cho nhà phát triển**, bấm **Tải tiện ích đã giải nén** rồi chọn thư mục `extension` chứa `manifest.json`.
+2. Mở trang đăng ký đúng học kỳ trên MyDTU rồi mở Sổ lớp. Nếu thiếu ô, bấm **Bắt đầu theo dõi** và giữ tab mở. Tiện ích kiểm tra thay đổi trên trang, thử bấm lại liên kết **Đăng ký Lớp** cùng kỳ khoảng mỗi phút và tự dừng khi đủ hai ô. Bấm **Dừng theo dõi** để dừng sớm.
+3. Khi trang lỗi hoặc mất liên kết, tiện ích có thể mở lại cùng học kỳ tối đa ba lần, với khoảng chờ 1, 2 và 4 phút. Chọn **Khôi phục ở tab mới** để giữ nguyên tab cũ khi chưa bật theo dõi.
+
+Tiện ích lưu mã lớp trên máy. Người dùng tự đăng nhập, nhập CAPTCHA và gửi đăng ký trực tiếp trên MyDTU. [Thông báo của ĐH Duy Tân, trang 3](https://files01.duytan.edu.vn/svruploads/set-duytan/639328374030696271-kehoachdangkitinchihk22627.pdf#page=3) quy định chỉ dùng công cụ được trường cho phép để đăng nhập hoặc đăng ký học phần.
+
+Để kiểm thử ngoại tuyến bằng Node.js 22, chạy từ thư mục gốc của repo.
+
+```sh
+node --test tests/check.test.mjs tests/watch-page.test.mjs tests/worker.test.mjs
+node tests/preview.mjs
+```
+
+Mở địa chỉ cục bộ in ra, thêm `?case=broken` để mô phỏng lỗi 502 hoặc `?case=retry` để thử liên kết. Bấm **Bắt đầu theo dõi** để xem chuyển từ 0/2 sang 2/2. Trang thử dùng dữ liệu giả, mô phỏng API Chrome và không gửi yêu cầu đến MyDTU.
+
 ## Cập nhật trực tiếp
 
 **VPS · 0,5 s** bật sẵn. Khi có người xem, máy chủ đọc lịch từng môn độc lập với chu kỳ mục tiêu 500 ms. Lượt sau chờ lượt trước hoàn tất. Khi DTU giới hạn kết nối, máy chủ tạm dừng và thử lại. Mọi người dùng chung kết quả nên số người xem không làm tăng số lần đọc DTU.

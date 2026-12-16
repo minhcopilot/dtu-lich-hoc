@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "capturedAt": "2026-12-16T03:21:48.085Z",
+  "semester": "96",
+  "year": "94",
+  "status": {
+    "registrationLabel": true,
+    "verificationLabel": true,
+    "visibleInputs": 2,
+    "enabledInputs": 2,
+    "denied": false,
+    "loading": false,
+    "verificationImage": true,
+    "search": true
+  },
+  "resources": [
+    {
+      "kind": "stylesheet",
+      "path": "/MasterPages/jquerytooltip/jquery-ui-1.11.4.css",
+      "sizes": [
+        28213
+      ]
+    },
+    {
+      "kind": "stylesheet",
+      "path": "/MasterPages/css/reset.css",
+      "sizes": [
+        786
+      ]
+    },
+    {
+      "kind": "stylesheet",
+      "path": "/MasterPages/css/red.css",
+      "sizes": [
+        62517
+      ]
+    },
+    {
+      "kind": "script",
+      "path": "/js/jquery/jquery-1.11.1.min.js",
+      "sizes": [
+        95786
+      ]
+    },
+    {
+      "kind": "script",
+      "path": "/MasterPages/jquerytooltip/jquery-ui-1.11.4.js",
+      "sizes": [
+        239569
+      ]
+    },
+    {
+      "kind": "script",
+      "path": "/admin/js/commonjs.js",
+      "sizes": [
+        11368
+      ]
+    },
+    {
+      "kind": "script",
+      "path": "/Content/js/url_endcode_decode.js",
+      "sizes": [
+        1087
+      ]
+    },
+    {
+      "kind": "script",
+      "path": "/js/nt_script_util.js",
+      "sizes": [
+        1927
+      ]
+    },
+    {
+      "kind": "script",
+      "path": "/js/jquery/plugins/datepicker/jquery.ui.datepicker-vi.js",
+      "sizes": [
+        1097
+      ]
+    },
+    {
+      "kind": "script",
+      "path": "/MasterPages/notification/ohsnap.js",
+      "sizes": [
+        1406
+      ]
+    },
+    {
+      "kind": "stylesheet",
+      "path": "/MasterPages/popup_js/css/style.css",
+      "sizes": [
+        1689
+      ]
+    },
+    {
+      "kind": "script",
+      "path": "/WebResource.axd",
+      "sizes": [
+        23063
+      ]
+    },
+    {
+      "kind": "script",
+      "path": "/ScriptResource.axd",
+      "sizes": [
+        319867,
+        101390
+      ]
+    },
+    {
+      "kind": "script",
+      "path": "/js/aes.js",
+      "sizes": [
+        13360
+      ]
+    },
+    {
+      "kind": "stylesheet",
+      "path": "/css/Central_002.css",
+      "sizes": [
+        null
+      ]
+    }
+  ]
+}

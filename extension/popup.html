@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sổ lớp · MyDTU</title>
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="popup.mjs"></script>
+</head>
+<body>
+  <header><div><h1>Sổ lớp</h1><span>MyDTU</span></div><button id="refresh">Kiểm tra lại</button></header>
+  <main>
+    <section id="status" aria-live="polite">
+      <h2 id="headline">Đang kiểm tra…</h2><p id="help"></p>
+      <div id="facts" hidden>
+        <span id="fields"></span><span id="image"></span>
+      </div>
+      <button id="recover" type="button" hidden>Khôi phục ở tab mới</button>
+    </section>
+    <section id="monitor" hidden>
+      <div class="row">
+        <h2 id="watchTitle">Theo dõi hai ô nhập</h2>
+        <button id="toggleWatch" class="primary" type="button">Bắt đầu theo dõi</button>
+      </div>
+      <p id="watchNote" role="status"></p>
+    </section>
+    <section id="diagnosis" hidden>
+      <details>
+        <summary id="summary">So sánh với bản mẫu</summary>
+        <p id="date"></p>
+        <ul id="changes"></ul>
+        <p>Dung lượng bằng nhau chưa chứng minh nội dung giống nhau. Báo cáo không chứa mã lớp hay mã xác nhận.</p>
+        <button id="export">Lưu báo cáo JSON</button>
+      </details>
+    </section>
+    <section id="book" hidden>
+      <div class="row"><h2>Mã lớp đã lưu</h2><span id="counter"></span></div>
+      <form id="add">
+        <label class="sr" for="code">Mã đăng ký của lớp</label>
+        <input id="code" required maxlength="40" autocomplete="off" spellcheck="false" placeholder="Nhập mã đăng ký của lớp">
+        <button class="primary">Thêm mã</button>
+      </form>
+      <p id="feedback" role="status"></p>
+      <div id="saved"></div>
+      <details id="fromPage" hidden>
+        <summary id="resultCount"></summary>
+        <div id="results"></div>
+      </details>
+    </section>
+  </main>
+  <footer>Chỉ lưu trên máy này. Bạn tự nhập mã và xác nhận trên MyDTU.</footer>
+</body>
+</html>
