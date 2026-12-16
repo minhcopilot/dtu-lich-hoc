@@ -7,11 +7,7 @@ import re
 from bs4 import BeautifulSoup
 import requests
 
-COURSES = {
-    "CHI 231": 1821, "CHI 267": 1818, "CHI 269": 1815, "CHI 348": 3102,
-    "CHI 370": 1826, "CHI 414": 1794, "CHI 435": 2683, "CUL 379": 1801, "ENG 218": 1077,
-    "ENG 219": 1078, "IB 351": 340, "POS 351": 1859,
-}
+COURSES = {"CUL 379": 1801, "CHI 231": 1821, "POS 351": 1859}
 SOURCE = "https://courses.duytan.edu.vn/Modules/academicprogram/CourseClassResult.aspx"
 TARGET = Path(__file__).parent / "site" / "schedule.json"
 

@@ -1,0 +1,26 @@
+[Unit]
+Description=DTU public timetable stream
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+DynamicUser=yes
+WorkingDirectory=/opt/dtu-live
+Environment=PYTHONPATH=/opt/dtu-live/lib
+ExecStart=/usr/bin/python3 -B /opt/dtu-live/live.py
+Restart=on-failure
+RestartSec=4
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+MemoryMax=256M
+TasksMax=200
+
+[Install]
+WantedBy=multi-user.target

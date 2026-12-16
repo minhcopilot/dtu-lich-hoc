@@ -24,6 +24,7 @@ def listing(seats="5", period="Còn hạn đăng ký", state="Đang mở", code=
 
 class PublicScheduleTests(unittest.TestCase):
     def test_focus_courses(self):
+        self.assertEqual(list(COURSES), ["CUL 379", "CHI 231", "POS 351"])
         self.assertEqual([COURSES[c] for c in ("CHI 231", "CUL 379", "POS 351")], [1821, 1801, 1859])
         result = read_course("CUL 379", listing(code="CUL379202602001"))
         self.assertEqual(result["sections"][0]["code"], "CUL379202602001")

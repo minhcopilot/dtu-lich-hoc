@@ -3,43 +3,39 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#0e171d">
-  <meta name="description" content="Lưu danh sách theo dõi, xem lịch học, phòng và chỗ trống của 12 học phần DTU.">
-  <title>Lịch học DTU</title>
-  <link rel="stylesheet" href="style.css?v=4">
-  <script defer src="board.js?v=4"></script>
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="Theo dõi các lớp Văn Hóa Trung Hoa, Tiếng Trung Thương Mại và Chủ Nghĩa Xã Hội Khoa Học tại DTU.">
+  <title>DTU • Danh sách theo dõi</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=5">
+  <script defer src="board.js?v=5"></script>
 </head>
 <body>
-  <header><div class="wrap mast">
-    <div class="brand">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="4" width="28" height="26" rx="7" fill="currentColor" stroke="none"/><path d="M9 2v6m14-6v6M8 13h16M9 20l4 4 9-8" stroke="#0d211e" stroke-width="2.5"/></svg>
-      Lịch học DTU
-    </div>
-    <span class="term">Học kỳ II · 2026–2027</span>
-    <a id="telegram" href="https://t.me/tcdtu_bot" target="_blank" rel="noopener">Telegram</a>
-    <a class="portal" href="https://mydtu.duytan.edu.vn/" target="_blank" rel="noopener">Mở MyDTU
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
-    </a>
-  </div></header>
-  <main class="wrap">
+  <main>
+    <header>
+      <div>
+        <h1 id="title">DTU • Danh sách theo dõi</h1>
+        <p>Học kỳ II, 2026–2027 <span class="dot">•</span> <span id="scope">Ưu tiên Văn Hóa Trung Hoa</span></p>
+      </div>
+      <strong id="counts"></strong>
+      <a class="portal" href="https://mydtu.duytan.edu.vn/" target="_blank" rel="noopener">Mở MyDTU</a>
+    </header>
     <div class="rail">
       <nav id="courses" aria-label="Chọn học phần">
-        <button id="focus" disabled>3 môn</button>
-        <button id="mine" disabled>Theo dõi</button>
-        <select id="course" aria-label="Chi tiết từng môn" disabled>
-          <option value="" disabled>Chi tiết từng môn</option>
-        </select>
-        <button id="edit" disabled>Nhập / sửa mã</button>
+        <button id="focus" disabled>Tất cả</button>
+        <div id="featured" role="group" aria-label="Xem từng môn"></div>
       </nav>
-      <div class="sync">
-        <label class="toggle" title="Nhận lịch CHI 231, CUL 379 và POS 351 từ ứng dụng trên cùng máy">
-          <input id="live" type="checkbox">Windows · 0,5 s
-        </label>
-        <span id="timestamp">Đang tải lịch học…</span>
-        <button id="refresh" title="Tải lại bản cập nhật trên web" aria-label="Tải lại dữ liệu">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4v6h-6m6 0a9 9 0 1 0-1 7"/></svg>
-        </button>
+      <div class="actions">
+        <button id="mine" disabled>Đã lưu</button>
+        <button id="edit" disabled>Nhập / sửa mã</button>
       </div>
+    </div>
+    <div class="sync">
+      <label class="toggle" title="Nhận kết quả quét chung của 3 môn từ máy chủ"><input id="live" type="checkbox" checked>VPS · 0,5 s</label>
+      <span id="timestamp">Đang tải lịch học…</span>
+      <button id="refresh" aria-label="Tải lại dữ liệu" title="Tải lại dữ liệu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4v6h-6m6 0a9 9 0 1 0-1 7"/></svg>
+      </button>
     </div>
     <p id="warning" role="status" hidden></p>
     <dialog id="editor" aria-labelledby="editor-title">
@@ -49,20 +45,12 @@
         <textarea id="codes" rows="8" spellcheck="false" aria-label="Danh sách mã đăng ký" autofocus></textarea>
         <button type="button" id="restore" hidden>Nạp danh sách trước</button>
         <div class="import"><label for="file">Nhập tệp .txt</label><input id="file" type="file" accept=".txt,text/plain"></div>
-        <p>Chỉ lưu trên trình duyệt này. Để trống và lưu để bỏ theo dõi tất cả.</p>
+        <p>Chỉ hiển thị 3 môn trên bảng. Danh sách lưu riêng trong trình duyệt. Để trống và lưu để bỏ theo dõi tất cả.</p>
         <p id="invalid" role="alert"></p>
         <div class="actions"><button type="button" id="cancel">Hủy</button><button class="portal">Lưu danh sách</button></div>
       </form>
     </dialog>
     <section id="board" hidden>
-      <div class="headline">
-        <h1 id="title"></h1>
-        <div class="availability">
-          <span id="counts"></span>
-          <div id="meter" aria-hidden="true"></div>
-        </div>
-      </div>
-      <div id="featured" role="group" aria-label="Xem từng môn ưu tiên"></div>
       <div class="controls">
         <label class="search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
@@ -76,34 +64,38 @@
           <option value="CN">Chủ nhật</option>
         </select>
         <label class="toggle"><input id="open" type="checkbox">Chỉ lớp còn chỗ</label>
+        <div id="pages" hidden><button id="prev">Trước</button><span id="page"></span><button id="next">Sau</button></div>
       </div>
-      <div class="results">
+      <div class="results" id="results">
         <table aria-label="Các lớp học phần">
-          <thead><tr><th>Lớp / Số ĐVHT</th><th>Giờ học<br>Bắt đầu – Kết thúc</th><th>Phòng học</th><th>Giảng viên</th><th>Mã đăng ký</th><th>Trạng thái</th></tr></thead>
+          <thead><tr><th>Lớp / Môn học</th><th>Mã đăng ký</th><th>Giờ học</th><th>Giảng viên</th><th>Trạng thái</th><th>ĐVHT</th><th>Bắt đầu – Kết thúc</th><th>Phòng học</th><th>Mã thay thế</th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
         <div id="empty" hidden><span id="reason"></span> <button id="reset">Xóa bộ lọc</button></div>
-        <div class="foot"><span id="visible" role="status"></span>
-          <div id="pages" hidden><button id="prev">Trước</button><span id="page"></span><button id="next">Sau</button></div>
-          <span>Bấm mã để sao chép, tên lớp để xem DTU.</span>
-        </div>
       </div>
+      <div class="foot"><span id="visible" role="status"></span><span>Bấm mã để sao chép. Bấm tên lớp để xem chi tiết trên DTU.</span></div>
     </section>
-    <footer>
-      <p>Nguồn <a href="https://courses.duytan.edu.vn/Sites/Home_ChuongTrinhDaoTao.aspx?p=home_coursesearch" target="_blank" rel="noopener">Lịch công khai của DTU</a></p>
-      <p>Windows trên cùng máy cập nhật CHI 231, CUL 379 và POS 351. Bản định kỳ dự kiến mỗi 15 phút, có thể trễ. Kiểm tra lại trên MyDTU.</p>
+    <aside>
+      <div><h2>Thông báo Telegram</h2>
+        <p>Nhắn <b>/start</b> cho @tcdtu_bot để nhận tin khi một trong 3 môn có chỗ. Nhắn <b>/stop</b> để dừng.</p>
+      </div>
+      <a class="portal primary" id="telegram" href="https://t.me/tcdtu_bot" target="_blank" rel="noopener">Mở Telegram</a>
+    </aside>
+    <footer><a href="https://courses.duytan.edu.vn/Sites/Home_ChuongTrinhDaoTao.aspx?p=home_coursesearch" target="_blank" rel="noopener">Lịch công khai của DTU</a>
+      <span>Khi mất kết nối VPS, trang dùng lịch định kỳ khoảng 15 phút/lần. Kiểm tra lại trên MyDTU trước khi đăng ký.</span>
     </footer>
   </main>
   <template id="line">
     <tr>
-      <td><a class="section" target="_blank" rel="noopener"></a><small class="credits"></small><button class="subject"></button></td>
+      <td class="identity"><a class="section" target="_blank" rel="noopener"></a><button class="subject"></button></td>
+      <td class="registration"><button class="copy"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h2"/></svg></button></td>
       <td class="times"></td>
-      <td class="rooms"></td>
       <td class="teacher"></td>
-      <td><button class="copy"><span></span>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h2"/></svg>
-      </button></td>
-      <td><span class="status"></span><button class="track" aria-pressed="false">+ Theo dõi</button></td>
+      <td class="state"><span class="status"></span><button class="track" aria-pressed="false">+ Theo dõi</button></td>
+      <td class="credits"></td>
+      <td class="dates"></td>
+      <td class="rooms"></td>
+      <td class="alternative"></td>
     </tr>
   </template>
   <div id="toast" role="status"></div>

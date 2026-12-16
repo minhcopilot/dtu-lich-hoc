@@ -7,13 +7,13 @@ const editor = byId("editor");
 const live = byId("live");
 const featured = ["CUL379", "CHI231", "POS351"];
 const subjects = new Map();
-let periodic, direct, lastContent, pollTimer, inFlight, failed = false;
-let data, toastTimer, page = 0, saved = [], index = new Map();
+let periodic, direct, lastContent, stream, watchdog, retryTimer, failed = false;
+let data, toastTimer, page = 0, saved = [...featured], index = new Map();
 
 try {
-  const list = JSON.parse(localStorage.getItem(key) || "[]");
+  const list = JSON.parse(localStorage.getItem(key));
   if (Array.isArray(list)) saved = [...new Set(list.filter(code => typeof code === "string"))];
-  live.checked = localStorage.getItem(key + ":live") === "yes";
+  live.checked = localStorage.getItem(key + ":vps") !== "no";
 } catch {
   announce("Không đọc được danh sách trên trình duyệt này.");
 }
@@ -69,7 +69,7 @@ byId("watchlist").onsubmit = event => {
   const codes = [...new Set(input.split(/[\s,;\\]+/).filter(Boolean))];
   const unknown = codes.filter(code => !subjects.has(code) && !index.has(code) && !saved.includes(code));
   if (unknown.length) {
-    byId("invalid").textContent = "Không có trong lịch 12 môn kỳ này: " + unknown.join(", ");
+    byId("invalid").textContent = "Chỉ hỗ trợ CUL 379, CHI 231 và POS 351. Kiểm tra mã " + unknown.join(", ");
     return;
   }
   if (save(codes)) {
@@ -84,6 +84,7 @@ function select(code) {
   query.value = day.value = "";
   onlyOpen.checked = false;
   page = 0;
+  byId("results").scrollTop = 0;
   display();
 }
 
@@ -92,25 +93,28 @@ function expand(item) {
 }
 
 function watched() {
-  return new Set(saved.flatMap(expand));
+  return new Set(saved.flatMap(expand).filter(code => featured.includes(code.slice(0, -9))));
 }
 
 function current() {
-  if (active) return data.courses.find(c => c.code === active);
+  if (active) {
+    const course = subjects.get(active);
+    return {...course, sections: course.sections.map(s => index.get(s.code))};
+  }
   if (active === null) {
     const sections = featured.flatMap(code => subjects.get(code)?.sections || []).map(s => index.get(s.code));
-    return {name: "Ba môn ưu tiên", code: "3 môn", sections};
+    return {name: "Danh sách theo dõi", code: "3 môn", sections};
   }
   const sections = [...watched()].map(code => index.get(code) || {
     name: "Chưa có dữ liệu", code, times: [], rooms: [], teacher: "", status: "Chưa rõ", seats: 0
   });
-  return {name: "Danh sách theo dõi", code: "Theo dõi", sections};
+  return {name: "Danh sách đã lưu", code: "Đã lưu", sections};
 }
 
 function move(delta) {
   page += delta;
   filter();
-  byId("board").scrollIntoView();
+  byId("results").scrollTop = 0;
 }
 
 function announce(text) {
@@ -156,7 +160,7 @@ function filter() {
     subject.hidden = !!active || !s.course;
     if (!subject.hidden) {
       subject.textContent = s.course.name + " ›";
-      subject.onclick = () => select(s.course.code);
+      subject.onclick = () => select(s.course.code.replace(" ", ""));
     }
     if (s.id) link.href = "https://courses.duytan.edu.vn/Sites/Home_ChuongTrinhDaoTao.aspx?p=home_listclassdetail&timespan=96&semesterid=96&classid=" + encodeURIComponent(s.id) + "&academicleveltypeid=&curriculumid=";
     const times = row.querySelector(".times");
@@ -166,16 +170,29 @@ function filter() {
       times.append(span);
     }
     if (!s.times.length) times.textContent = "Xem lịch DTU";
-    const dates = document.createElement("small");
-    dates.className = "dates";
-    dates.textContent = s.dates || "Chưa có ngày học";
-    times.append(dates);
+    row.querySelector(".dates").textContent = s.dates || "Chưa có ngày học";
     row.querySelector(".rooms").textContent = s.rooms?.join("\n") || "Chưa cập nhật";
     row.querySelector(".teacher").textContent = s.teacher;
     const button = row.querySelector(".copy");
     button.querySelector("span").textContent = s.code;
     button.setAttribute("aria-label", "Sao chép " + s.code);
     button.addEventListener("click", () => copy(button, s.code));
+    const alternative = row.querySelector(".alternative");
+    const same = other => s.teacher && s.teacher !== "Chưa cập nhật" && normal(other.teacher) === normal(s.teacher);
+    const choices = s.status === "Hết chỗ" ? s.course.sections.filter(other => other.seats > 0) : [];
+    choices.sort((a, b) => Number(same(b)) - Number(same(a)) || b.seats - a.seats || a.code.localeCompare(b.code));
+    if (choices.length) {
+      const best = choices[0];
+      const replacement = button.cloneNode(true);
+      replacement.querySelector("span").textContent = best.code;
+      replacement.setAttribute("aria-label", "Sao chép " + best.code + " thay cho " + s.name);
+      replacement.onclick = () => copy(replacement, best.code);
+      const reason = document.createElement("small");
+      reason.textContent = (same(best) ? "Cùng GV" : best.name) + " · " + best.seats + " chỗ";
+      alternative.append(replacement, reason);
+    } else {
+      alternative.textContent = "—";
+    }
     const badge = row.querySelector(".status");
     badge.textContent = s.status || "Còn " + s.seats + " chỗ";
     badge.classList.toggle("available", s.seats > 0);
@@ -202,45 +219,43 @@ function filter() {
   byId("prev").disabled = page === 0;
   byId("next").disabled = page + 1 === pages;
   byId("empty").hidden = count > 0;
-  const blank = active === "" && saved.length === 0;
+  const blank = active === "" && !tracked.size;
   byId("reason").textContent = blank ? "Chưa theo dõi lớp nào." : "Không có lớp phù hợp.";
   byId("reset").textContent = blank ? "Nhập mã đăng ký" : "Xóa bộ lọc";
 }
 
 function display() {
   const course = current();
-  byId("course").value = active || "";
-  byId("mine").textContent = "Theo dõi (" + watched().size + ")";
+  byId("mine").textContent = "Đã lưu (" + watched().size + ")";
   byId("mine").setAttribute("aria-pressed", active === "");
   byId("focus").setAttribute("aria-pressed", active === null);
-  const shortcuts = byId("featured");
-  shortcuts.hidden = active !== null;
-  if (!shortcuts.hidden) {
-    shortcuts.replaceChildren(...featured.map(code => {
-      const subject = subjects.get(code);
-      const button = document.createElement("button");
-      button.disabled = !subject;
-      button.textContent = subject?.name || code;
-      const count = document.createElement("span");
-      count.textContent = subject ? subject.sections.filter(s => s.seats > 0).length + " / " +
-        subject.sections.length + " lớp còn chỗ" : "Chưa có lịch";
-      button.append(count);
-      button.onclick = () => select(subject.code);
-      return button;
-    }));
+  byId("focus").textContent = "Tất cả (" + index.size + ")";
+  for (const code of featured) {
+    const subject = subjects.get(code);
+    const button = byId(code);
+    button.disabled = !subject;
+    button.setAttribute("aria-pressed", active === code);
+    if (!subject) continue;
+    const opened = subject.sections.filter(s => s.seats > 0).length;
+    button.querySelector("span").textContent = subject.code + " · " + subject.name;
+    const count = button.querySelector("small");
+    count.textContent = opened + "/" + subject.sections.length;
+    count.classList.toggle("available", opened > 0);
+    button.title = subject.name + " • " + opened + " lớp còn chỗ";
   }
-  byId("title").textContent = course.name;
-  document.title = course.code + " · Lịch học DTU";
-  const total = course.sections.length;
-  const opened = course.sections.filter(s => s.seats > 0).length;
-  byId("counts").textContent = opened + " / " + total + " lớp còn chỗ";
-  byId("meter").style.setProperty("--progress", (total ? opened * 100 / total : 0) + "%");
+  const title = (active ? course.code : "DTU") + " • " + course.name;
+  byId("title").textContent = document.title = title;
+  byId("scope").textContent = active ? "Tất cả giảng viên" :
+    active === null ? "Ưu tiên Văn Hóa Trung Hoa" : "Chỉ lưu trên trình duyệt này";
+  const opened = course.sections.filter(s => s.seats > 0);
+  const seats = opened.reduce((total, s) => total + s.seats, 0);
+  byId("counts").textContent = opened.length ? opened.length + " lớp còn " + seats + " chỗ" : "Chưa có chỗ";
+  byId("counts").classList.toggle("available", opened.length > 0);
   showSource();
   filter();
 }
 
-const localURL = "http://127.0.0.1:48731/v1/schedule";
-const liveSubjects = ["CHI 231", "CUL 379", "POS 351"];
+const streamURL = "https://checklichhoc.online/dtu-live/v1/events";
 const clock = new Intl.DateTimeFormat("vi-VN", {
   timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", second: "2-digit",
   fractionalSecondDigits: 3
@@ -252,21 +267,15 @@ const dateTime = new Intl.DateTimeFormat("vi-VN", {
 function showSource() {
   if (!data) return;
   const stamp = byId("timestamp");
-  const codes = active === null ? liveSubjects : active ? [active] :
-    saved.map(c => subjects.get(c)?.code || index.get(c)?.course.code);
-  const liveCount = direct ? codes.filter(c => liveSubjects.includes(c)).length : 0;
-  const allLive = liveCount > 0 && liveCount === codes.length;
-  stamp.classList.toggle("direct", allLive);
-  stamp.textContent = allLive ? "Trực tiếp " + clock.format(new Date(direct.updated))
-    : (liveCount ? "Hỗn hợp · " : "Định kỳ · ") + dateTime.format(new Date(periodic.updated));
+  stamp.classList.toggle("direct", !!direct);
+  stamp.textContent = direct ? "Trực tiếp " + clock.format(new Date(direct.updated))
+    : periodic ? "Định kỳ · " + dateTime.format(new Date(periodic.updated)) : "Mất kết nối";
   const messages = [];
-  if (live.checked && !direct) {
-    messages.push(failed ? "Chưa kết nối được Windows. Đang dùng lịch định kỳ. Mở bot trên cùng máy và cho phép truy cập mạng cục bộ."
-                         : "Đang kết nối với Windows…");
+  if (live.checked && !direct && !document.hidden) {
+    messages.push(failed ? "Đang kết nối lại với VPS." : "Đang nhận lịch từ VPS…");
   }
-  if (liveCount && !allLive) messages.push("Chỉ CHI 231, CUL 379 và POS 351 nhận dữ liệu trực tiếp. Các môn còn lại dùng lịch định kỳ.");
-  if (!allLive && Date.now() - Date.parse(periodic.updated) > 1800000) {
-    messages.push("Bản định kỳ đã quá 30 phút. Kiểm tra lại trên DTU.");
+  if (!direct && (!periodic || Date.now() - Date.parse(periodic.updated) > 1800000)) {
+    messages.push("Lịch có thể đã cũ. Kiểm tra lại trên DTU.");
   }
   const warning = byId("warning");
   warning.hidden = messages.length === 0;
@@ -274,27 +283,28 @@ function showSource() {
 }
 
 function applyData() {
-  if (!periodic) return;
-  // Preserve the current page, keyboard focus and selection between identical scans.
-  const signature = periodic.updated + JSON.stringify(direct?.courses);
-  if (signature === lastContent) {
+  const snapshot = direct || periodic;
+  if (!snapshot) {
     showSource();
     return;
   }
-  const fresh = new Map(direct?.courses.map(course => [course.code, course]));
-  data = {courses: periodic.courses.map(course => fresh.get(course.code) || course)};
+  // Keep the same rows and scroll position across identical scans.
+  if (snapshot.courses === lastContent) {
+    showSource();
+    return;
+  }
+  data = snapshot;
   index = new Map();
   subjects.clear();
-  byId("course").length = 1;
   for (const course of data.courses) {
-    byId("course").add(new Option(course.code + " · " + course.name, course.code));
+    if (!featured.includes(course.code.replace(" ", ""))) continue;
     subjects.set(course.code.replace(" ", ""), course);
     for (const section of course.sections) index.set(section.code, {...section, course});
   }
-  for (const id of ["focus", "mine", "course", "edit"]) byId(id).disabled = false;
+  for (const id of ["focus", "mine", "edit"]) byId(id).disabled = false;
   byId("board").hidden = false;
   display();
-  lastContent = signature;
+  lastContent = snapshot.courses;
 }
 
 async function refresh(manual = false) {
@@ -305,12 +315,13 @@ async function refresh(manual = false) {
     const response = await fetch("./schedule.json", {cache: "no-store"});
     if (!response.ok) throw Error("Missing schedule");
     const snapshot = await response.json();
-    if (!Number.isFinite(Date.parse(snapshot.updated)) || !snapshot.courses?.length) throw Error("Invalid schedule");
+    if (!Number.isFinite(Date.parse(snapshot.updated)) || !validCourses(snapshot.courses)) throw Error("Invalid schedule");
     const changed = periodic?.updated !== snapshot.updated;
-    periodic = snapshot;
+    if (changed) periodic = snapshot;
     applyData();
     if (manual) announce(changed ? "Đã tải lịch định kỳ mới" : "Chưa có bản định kỳ mới hơn");
   } catch {
+    if (direct) return;
     if (!data) byId("timestamp").textContent = "Chưa tải được lịch";
     byId("warning").hidden = false;
     byId("warning").textContent = "Không tải được lịch định kỳ. Vui lòng thử tải lại.";
@@ -319,53 +330,64 @@ async function refresh(manual = false) {
   }
 }
 
-async function poll() {
-  if (!live.checked || document.hidden || inFlight) return;
-  const start = performance.now();
-  const controller = new AbortController();
-  inFlight = controller;
-  const timeout = setTimeout(() => controller.abort(), direct ? 1800 : 15000);
-  try {
-    const response = await fetch(localURL, {cache: "no-store", credentials: "omit", redirect: "error",
-      referrerPolicy: "no-referrer", signal: controller.signal});
-    if (!response.ok) throw Error("Feed offline");
-    const snapshot = await response.json();
-    const age = Date.now() - Date.parse(snapshot.updated);
-    if (!(Math.abs(age) <= 4000) || snapshot.courses?.length !== liveSubjects.length ||
-        !liveSubjects.every((code, i) => {
-          const course = snapshot.courses[i];
-          return course.code === code && course.sections?.length && course.sections.every(s =>
-            s.code.startsWith(code.replace(" ", "") + "202602") && Number.isInteger(s.seats) &&
-            Array.isArray(s.times) && Array.isArray(s.rooms));
-        })) throw Error("Incomplete feed");
-    if (controller !== inFlight) return;
-    direct = snapshot;
-    failed = false;
-  } catch {
-    if (controller !== inFlight) return;
-    direct = null;
-    failed = true;
-  } finally {
-    clearTimeout(timeout);
-  }
-  inFlight = null;
-  applyData();
-  pollTimer = setTimeout(poll, failed ? 10000 : Math.max(0, 500 - (performance.now() - start)));
+function validCourses(courses) {
+  return Array.isArray(courses) && featured.every(code => {
+    const course = courses.find(c => c.code === code.slice(0, -3) + " " + code.slice(-3));
+    return course?.sections?.length && course.sections.every(s =>
+      s.code.startsWith(code + "202602") && Number.isInteger(s.seats) &&
+      Array.isArray(s.times) && Array.isArray(s.rooms));
+  });
 }
 
 function reconnect() {
-  clearTimeout(pollTimer);
-  inFlight?.abort();
-  inFlight = null;
-  failed = false;
-  if (!live.checked || document.hidden) direct = null;
-  applyData();
-  poll();
+  clearTimeout(retryTimer);
+  clearTimeout(watchdog);
+  stream?.close();
+  stream = null;
+  if (!live.checked || document.hidden) {
+    failed = false;
+    direct = null;
+    applyData();
+    return;
+  }
+  const connection = stream = new EventSource(streamURL, {withCredentials: false});
+  function fallback() {
+    if (connection !== stream) return;
+    clearTimeout(watchdog);
+    connection.close();
+    stream = direct = null;
+    failed = true;
+    applyData();
+    retryTimer = setTimeout(reconnect, 3000);
+  }
+  connection.onerror = fallback;
+  watchdog = setTimeout(fallback, 8500);
+  connection.onmessage = event => {
+    if (connection !== stream) return;
+    try {
+      const item = JSON.parse(event.data);
+      if (!Number.isFinite(Date.parse(item.updated)) || !Number.isInteger(item.revision)) throw Error();
+      if (item.courses) {
+        if (!validCourses(item.courses)) throw Error();
+      } else {
+        if (!direct || item.revision !== direct.revision) throw Error();
+        item.courses = direct.courses;
+      }
+      direct = item;
+    } catch {
+      fallback();
+      return;
+    }
+    failed = false;
+    clearTimeout(watchdog);
+    watchdog = setTimeout(fallback, 5500);
+    applyData();
+  };
 }
 
 live.onchange = () => {
   try {
-    localStorage.setItem(key + ":live", live.checked ? "yes" : "no");
+    localStorage.setItem(key + ":vps", live.checked ? "yes" : "no");
   } catch {
     announce("Chỉ áp dụng cho lần mở trang này.");
   }
@@ -375,10 +397,17 @@ live.onchange = () => {
 for (const field of [query, day, onlyOpen]) field.oninput = () => { page = 0; filter(); };
 byId("focus").onclick = () => select(null);
 byId("mine").onclick = () => select("");
-byId("course").onchange = event => select(event.target.value);
+for (const code of featured) {
+  const tab = document.createElement("button");
+  tab.id = code;
+  tab.disabled = true;
+  tab.append(document.createElement("span"), document.createElement("small"));
+  tab.onclick = () => select(code);
+  byId("featured").append(tab);
+}
 byId("edit").onclick = edit;
 byId("cancel").onclick = () => editor.close();
-byId("reset").onclick = () => active === "" && !saved.length ? edit() : select(active);
+byId("reset").onclick = () => active === "" && !watched().size ? edit() : select(active);
 byId("prev").onclick = () => move(-1);
 byId("next").onclick = () => move(1);
 byId("refresh").addEventListener("click", () => { refresh(true); reconnect(); });
@@ -388,4 +417,4 @@ document.addEventListener("visibilitychange", () => {
 });
 setInterval(() => { if (!document.hidden) refresh(); }, 60000);
 refresh();
-poll();
+reconnect();
