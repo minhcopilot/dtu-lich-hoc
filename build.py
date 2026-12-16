@@ -118,9 +118,11 @@ def read_course(code, html):
 def build():
     courses = []
     with requests.Session() as client:
+        # A hosted runner can briefly lose DNS or time out connecting to DTU.
+        client.mount("https://", requests.adapters.HTTPAdapter(max_retries=2))
         for code, course_id in COURSES.items():
             response = client.get(SOURCE, params={"courseid": course_id, "semesterid": 96,
-                                                  "timespan": 96}, timeout=(8, 25))
+                                                  "timespan": 96}, timeout=(15, 25))
             response.raise_for_status()
             course = read_course(code, response.content)
             courses.append(course)
