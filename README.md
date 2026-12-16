@@ -1,18 +1,18 @@
 # Lịch học DTU
 
-[Trang theo dõi](https://minhcopilot.github.io/dtu-lich-hoc/) hiển thị tất cả lớp của Văn Hóa Trung Hoa (CUL 379), Tiếng Trung Thương Mại (CHI 231) và Chủ Nghĩa Xã Hội Khoa Học (POS 351) trong học kỳ II năm học 2026–2027. Bấm từng môn để xem riêng. Hai số bên tên môn cho biết số lớp còn chỗ trên tổng số lớp.
+[Trang theo dõi](https://minhcopilot.github.io/dtu-lich-hoc/) hiển thị tất cả lớp của Văn Hóa Trung Hoa (CUL 379) và Tiếng Trung Thương Mại (CHI 231) trong học kỳ II năm học 2026–2027. Bấm từng môn để xem riêng. Hai số bên tên môn cho biết số lớp còn chỗ trên tổng số lớp.
 
-**Đã lưu** mặc định gồm cả ba môn nếu trình duyệt chưa có danh sách riêng. Các mã đã lưu trước đây vẫn nằm trong trình duyệt. Bảng chỉ hiển thị lớp thuộc ba môn này. Nhập mã môn như `CUL379` để theo dõi cả lớp mở thêm. Mã thay thế ưu tiên cùng giảng viên rồi đến số chỗ còn lại.
+**Đã lưu** mặc định gồm cả hai môn nếu trình duyệt chưa có danh sách riêng. Các mã đã lưu trước đây vẫn nằm trong trình duyệt. Bảng chỉ hiển thị lớp thuộc hai môn này. Nhập mã môn như `CUL379` để theo dõi cả lớp mở thêm. Mã thay thế ưu tiên cùng giảng viên rồi đến số chỗ còn lại.
 
 **Thông báo trên trình duyệt** — Chọn **Bật thông báo** rồi **Cho phép**. Giữ tab mở để nhận tin khi lớp đang theo dõi vừa có chỗ, kể cả khi xem môn khác. Lần tải đầu không báo các chỗ đã có sẵn. Nếu trình duyệt chặn thông báo, mở cài đặt quyền của trang để cho phép. Chọn **Tắt thông báo** để tạm dừng mà vẫn giữ danh sách.
 
-Bấm **✓ Đang theo dõi** để bỏ một lớp hoặc **+ Theo dõi** để thêm lại. Nếu đã có danh sách riêng, bấm **Theo dõi cả 3 môn** để thêm tất cả lớp. Khi bật VPS, web chỉ báo theo dữ liệu trực tiếp để tránh báo nhầm từ lịch dự phòng. Khi tắt VPS, web chỉ kiểm tra các bản lịch định kỳ.
+Bấm **✓ Đang theo dõi** để bỏ một lớp hoặc **+ Theo dõi** để thêm lại. Nếu đã có danh sách riêng, bấm **Theo dõi cả 2 môn** để thêm tất cả lớp. Khi bật VPS, web chỉ báo theo dữ liệu trực tiếp để tránh báo nhầm từ lịch dự phòng. Khi tắt VPS, web chỉ kiểm tra các bản lịch định kỳ.
 
-Trình duyệt có thể tạm dừng tab nền. Để nhận tin ngay cả khi đóng trang, nhắn riêng [@tcdtu_bot](https://t.me/tcdtu_bot) lệnh `/start` để nhận thông báo của cả ba môn trên VPS, `/stop` để dừng. Danh sách riêng trên web không thay đổi đăng ký Telegram.
+Trình duyệt có thể tạm dừng tab nền. Để nhận tin ngay cả khi đóng trang, nhắn riêng [@tcdtu_bot](https://t.me/tcdtu_bot) lệnh `/start` để nhận thông báo của cả hai môn trên VPS, `/stop` để dừng. Danh sách riêng trên web không thay đổi đăng ký Telegram.
 
 ## Cập nhật trực tiếp
 
-**VPS · 0,5 s** bật sẵn. Khi có người xem, máy chủ đọc lịch từng môn độc lập với chu kỳ mục tiêu 500 ms. Lượt sau chờ lượt trước hoàn tất. Khi DTU giới hạn kết nối, máy chủ tạm dừng và thử lại. Mọi người dùng chung kết quả nên số người xem không làm tăng số lần đọc DTU.
+**VPS · 0,5 s** bật sẵn. Máy chủ đọc lịch từng môn độc lập với chu kỳ mục tiêu 500 ms. Lượt sau chờ lượt trước hoàn tất. Khi DTU giới hạn kết nối, máy chủ tạm dừng và thử lại. Mọi người dùng chung kết quả nên số người xem không làm tăng số lần đọc DTU.
 
 Web nhận dữ liệu qua HTTPS bằng Server-Sent Events. Máy chủ gửi lịch khi có thay đổi và gửi thời điểm kiểm tra giữa các lần thay đổi. Khi mất kết nối, trang dùng lịch **Định kỳ** và tự thử kết nối lại. Máy Windows có thể tắt khi xem web. Tắt mục VPS để chỉ xem lịch định kỳ.
 
@@ -22,7 +22,7 @@ Chọn môn để xem các lớp, số ĐVHT, phòng học và ngày bắt đầ
 
 Trang độc lập lấy thông tin từ [lịch học công khai của DTU](https://courses.duytan.edu.vn/Sites/Home_ChuongTrinhDaoTao.aspx?p=home_coursesearch). Tìm theo mã, lớp hoặc giảng viên có dấu hoặc không dấu. Bấm mã để sao chép và tên lớp để kiểm tra lịch, phòng học và tuần hủy.
 
-GitHub Actions dự kiến đọc lịch mỗi 15 phút và khi cập nhật nhánh `main`. Tác vụ có thể chạy trễ. Nếu đọc lịch thất bại, trang giữ bản đã xuất trước đó. Mốc thời gian trên trang là giờ Việt Nam. Nút tải lại kiểm tra bản đã xuất và thử kết nối lại với VPS nếu đã bật. Xác nhận chỗ trống trên [MyDTU](https://mydtu.duytan.edu.vn/) khi đăng ký.
+GitHub Actions dự kiến đọc lịch mỗi 15 phút và khi cập nhật nhánh `main`. Tác vụ có thể chạy trễ. Nếu đọc lịch thất bại, trang giữ bản đã xuất trước đó. Mốc thời gian trên trang là giờ Việt Nam. Nút tải lại kiểm tra bản đã xuất và thử kết nối lại với VPS nếu đã bật. Xác nhận chỗ trống trên [MyDTU](https://mydtu.duytan.edu.vn/sites/index.aspx?p=home_registeredall&semesterid=96&yearid=94) khi đăng ký.
 
 ## Chạy cục bộ
 

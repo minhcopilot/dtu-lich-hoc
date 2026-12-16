@@ -6,7 +6,7 @@ const pageSize = 20;
 const editor = byId("editor");
 const live = byId("live");
 const notify = byId("notify");
-const featured = ["CUL379", "CHI231", "POS351"];
+const featured = ["CUL379", "CHI231"];
 const subjects = new Map();
 let periodic, direct, lastContent, stream, watchdog, retryTimer, failed = false;
 let data, toastTimer, page = 0, saved = [...featured], index = new Map();
@@ -14,7 +14,7 @@ let muted = false, previousScan, worker;
 
 function savedCodes(value) {
   const list = JSON.parse(value);
-  return Array.isArray(list) ? [...new Set(list.filter(code => typeof code === "string"))] : [...featured];
+  return Array.isArray(list) ? [...new Set(list.filter(code => typeof code === "string" && !code.startsWith("POS351")))] : [...featured];
 }
 
 try {
@@ -50,7 +50,7 @@ function edit() {
   const restore = byId("restore");
   restore.hidden = true;
   try {
-    const previous = JSON.parse(localStorage.getItem(key + ":previous") || "[]");
+    const previous = savedCodes(localStorage.getItem(key + ":previous") || "[]");
     if (Array.isArray(previous) && previous.length) {
       restore.hidden = false;
       restore.onclick = () => { byId("codes").value = previous.join("\n"); };
@@ -76,7 +76,7 @@ byId("watchlist").onsubmit = event => {
   const codes = [...new Set(input.split(/[\s,;\\]+/).filter(Boolean))];
   const unknown = codes.filter(code => !subjects.has(code) && !index.has(code) && !saved.includes(code));
   if (unknown.length) {
-    byId("invalid").textContent = "Chỉ hỗ trợ CUL 379, CHI 231 và POS 351. Kiểm tra mã " + unknown.join(", ");
+    byId("invalid").textContent = "Chỉ hỗ trợ CUL 379 và CHI 231. Kiểm tra mã " + unknown.join(", ");
     return;
   }
   if (save(codes)) {
@@ -156,7 +156,7 @@ notify.onclick = async () => {
 byId("watch-all").onclick = () => {
   if (save([...new Set([...featured, ...saved])])) {
     display();
-    announce("Đã theo dõi cả 3 môn, kể cả lớp mở thêm.");
+    announce("Đã theo dõi cả 2 môn, kể cả lớp mở thêm.");
   }
 };
 
@@ -206,7 +206,7 @@ function current() {
   }
   if (active === null) {
     const sections = featured.flatMap(code => subjects.get(code)?.sections || []).map(s => index.get(s.code));
-    return {name: "Danh sách theo dõi", code: "3 môn", sections};
+    return {name: "Danh sách theo dõi", code: "2 môn", sections};
   }
   const sections = [...watched()].map(code => index.get(code) || {
     name: "Chưa có dữ liệu", code, times: [], rooms: [], teacher: "", status: "Chưa rõ", seats: 0

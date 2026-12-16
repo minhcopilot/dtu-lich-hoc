@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0f172a">
-  <meta name="description" content="Theo dõi các lớp Văn Hóa Trung Hoa, Tiếng Trung Thương Mại và Chủ Nghĩa Xã Hội Khoa Học tại DTU.">
+  <meta name="description" content="Theo dõi các lớp Văn Hóa Trung Hoa và Tiếng Trung Thương Mại tại DTU.">
   <title>DTU • Danh sách theo dõi</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css?v=6">
-  <script defer src="board.js?v=6"></script>
+  <script defer src="board.js?v=7"></script>
 </head>
 <body>
   <main>
@@ -18,7 +18,7 @@
         <p>Học kỳ II, 2026–2027 <span class="dot">•</span> <span id="scope">Ưu tiên Văn Hóa Trung Hoa</span></p>
       </div>
       <strong id="counts"></strong>
-      <a class="portal" href="https://mydtu.duytan.edu.vn/" target="_blank" rel="noopener">Mở MyDTU</a>
+      <a class="portal" href="https://mydtu.duytan.edu.vn/sites/index.aspx?p=home_registeredall&amp;semesterid=96&amp;yearid=94" target="_blank" rel="noopener">Mở MyDTU</a>
     </header>
     <div class="rail">
       <nav id="courses" aria-label="Chọn học phần">
@@ -31,14 +31,14 @@
       </div>
     </div>
     <div class="sync">
-      <label class="toggle" title="Nhận kết quả quét chung của 3 môn từ máy chủ"><input id="live" type="checkbox" checked>VPS · 0,5 s</label>
+      <label class="toggle" title="Nhận kết quả quét chung của 2 môn từ máy chủ"><input id="live" type="checkbox" checked>VPS · 0,5 s</label>
       <span id="timestamp">Đang tải lịch học…</span>
       <button id="refresh" aria-label="Tải lại dữ liệu" title="Tải lại dữ liệu">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4v6h-6m6 0a9 9 0 1 0-1 7"/></svg>
       </button>
       <div class="alerts">
         <span id="alert-status" role="status"></span>
-        <button id="watch-all" hidden>Theo dõi cả 3 môn</button>
+        <button id="watch-all" hidden>Theo dõi cả 2 môn</button>
         <button id="notify" class="primary" hidden>Bật thông báo</button>
       </div>
     </div>
@@ -50,7 +50,7 @@
         <textarea id="codes" rows="8" spellcheck="false" aria-label="Danh sách mã đăng ký" autofocus></textarea>
         <button type="button" id="restore" hidden>Nạp danh sách trước</button>
         <div class="import"><label for="file">Nhập tệp .txt</label><input id="file" type="file" accept=".txt,text/plain"></div>
-        <p>Chỉ hiển thị 3 môn trên bảng. Danh sách lưu riêng trong trình duyệt. Để trống và lưu để bỏ theo dõi tất cả.</p>
+        <p>Chỉ hiển thị 2 môn trên bảng. Danh sách lưu riêng trong trình duyệt. Để trống và lưu để bỏ theo dõi tất cả.</p>
         <p id="invalid" role="alert"></p>
         <div class="actions"><button type="button" id="cancel">Hủy</button><button class="portal">Lưu danh sách</button></div>
       </form>
@@ -82,7 +82,7 @@
     </section>
     <aside>
       <div><h2>Thông báo Telegram</h2>
-        <p>Để nhận tin cả khi đóng web, nhắn <b>/start</b> cho @tcdtu_bot. Bot báo cho cả 3 môn. Nhắn <b>/stop</b> để dừng.</p>
+        <p>Để nhận tin cả khi đóng web, nhắn <b>/start</b> cho @tcdtu_bot. Bot báo cho cả 2 môn. Nhắn <b>/stop</b> để dừng.</p>
       </div>
       <a class="portal primary" id="telegram" href="https://t.me/tcdtu_bot" target="_blank" rel="noopener">Mở Telegram</a>
     </aside>

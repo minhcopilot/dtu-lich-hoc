@@ -1,4 +1,4 @@
-"""One shared read-only SSE stream for the three public DTU timetables."""
+"""One shared read-only SSE stream for the public DTU timetables."""
 
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
